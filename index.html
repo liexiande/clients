@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Story & Concept Brief</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F7F5F0; color: #2C2A27; }
+    .font-serif-display { font-family: 'Cormorant Garamond', serif; }
+    .tab-active { border-bottom: 2px solid #3D3730; color: #2C2A27; font-weight: 600; }
+    .tab-inactive { border-bottom: 2px solid transparent; color: #8C8275; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- KONFIGURASI API -->
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwblV2WE5zuXBZPoaTaWm8nICyR6V2savjPiuaUbKn6C0bKuWvD57YifP5kxIERzllYCA/exec';
+  </script>
+
+  <!-- PASSCODE GATE (Jika Klien Diberi Passcode) -->
+  <div id="passcodeScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white border border-[#E5E0D8] p-8 max-w-sm w-full text-center">
+      <p class="text-xs uppercase tracking-[0.2em] text-[#8C8275] mb-1">Private Story Portal</p>
+      <h1 id="gateCoupleName" class="font-serif-display text-3xl font-semibold mb-4"></h1>
+      <form id="passcodeForm" class="space-y-4">
+        <input type="password" id="clientPasscodeInput" required placeholder="Masukkan Passcode"
+          class="w-full border border-[#D8D2C7] px-3 py-2.5 text-sm text-center focus:outline-none focus:border-[#3D3730]" />
+        <button type="submit" class="w-full bg-[#3D3730] text-white py-2.5 text-sm font-medium">
+          Buka Halaman Kami
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADING / ERROR STATE -->
+  <div id="statusScreen" class="min-h-screen flex items-center justify-center p-4 text-center">
+    <p id="statusMessage" class="text-sm text-[#8C8275]">Memuat ruang cerita kalian...</p>
+  </div>
+
+  <!-- MAIN CLIENT PORTAL -->
+  <div id="portalApp" class="hidden max-w-3xl mx-auto px-4 pt-8 sm:pt-12">
+    <!-- HEADER -->
+    <header class="text-center pb-8 border-b border-[#E2DDD4]">
+      <p class="text-xs uppercase tracking-[0.25em] text-[#8C8275]">Client Story & Concept Brief</p>
+      <h1 id="headerCoupleName" class="font-serif-display text-4xl sm:text-5xl font-semibold mt-2"></h1>
+      <p id="headerMeta" class="text-xs text-[#6E665C] mt-2"></p>
+
+      <!-- MODE SWITCHER: FORM vs REVIEW SUMMARY -->
+      <div class="inline-flex border border-[#D8D2C7] bg-white p-1 mt-6">
+        <button id="modeEditBtn" onclick="switchMode('edit')"
+          class="px-4 py-1.5 text-xs font-medium bg-[#3D3730] text-white transition">
+          Isi & Edit Cerita
+        </button>
+        <button id="modeReviewBtn" onclick="switchMode('review')"
+          class="px-4 py-1.5 text-xs font-medium text-[#6E665C] hover:text-black transition">
+          Review Summary Konsep
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= MODE 1: FORM 4 TAB ================= -->
+    <div id="editContainer" class="mt-6">
+      <!-- 4 TABS NAVIGATION -->
+      <nav class="grid grid-cols-4 border-b border-[#E2DDD4] text-xs sm:text-sm text-center bg-white/60">
+        <button onclick="switchTab(1)" id="tabBtn1" class="py-3.5 px-1 tab-active transition">
+          1. Our Story
+        </button>
+        <button onclick="switchTab(2)" id="tabBtn2" class="py-3.5 px-1 tab-inactive transition">
+          2. Vendors
+        </button>
+        <button onclick="switchTab(3)" id="tabBtn3" class="py-3.5 px-1 tab-inactive transition">
+          3. Family Bio
+        </button>
+        <button onclick="switchTab(4)" id="tabBtn4" class="py-3.5 px-1 tab-inactive transition">
+          4. References
+        </button>
+      </nav>
+
+      <!-- TAB 1: OUR LOVE STORY -->
+      <div id="tabPanel1" class="bg-white border border-t-0 border-[#E5E0D8] p-6 sm:p-8 space-y-6">
+        <div>
+          <h2 class="font-serif-display text-2xl font-semibold">Perjalanan & Cerita Kalian</h2>
+          <p class="text-xs text-[#8C8275] mt-1">Ceritakan dengan santai seperti sedang mengobrol—ini akan menjadi jiwa dari konsep foto & video kita.</p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label class="block text-xs font-semibold text-[#3D3730] mb-1.5">
+              1. Bagaimana awal kalian bertemu & seperti apa gaya pacaran kalian?
+            </label>
+            <textarea id="how_we_met" rows="4" placeholder="Ceritakan awal kenalan, masa PDKT, dan keseharian kalian saat pacaran..."
+              class="w-full border border-[#D8D2C7] p-3 text-sm focus:outline-none focus:border-[#3D3730]"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3D3730] mb-1.5">
+              2. Bagaimana karakter hubungan kalian berdua?
+            </label>
+            <input type="text" id="dating_vibe" placeholder="Contoh: Humoris & receh, tenang & hangat, suka eksplor tempat baru, dll."
+              class="w-full border border-[#D8D2C7] p-3 text-sm focus:outline-none focus:border-[#3D3730]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3D3730] mb-1.5">
+              3. Momen apa yang paling berkesan atau menarik sepanjang perjalanan kalian?
+            </label>
+            <textarea id="memorable_moments" rows="4" placeholder="Bisa momen liburan berdua, melewati masa sulit bersama, atau kejutan kecil yang tak terlupakan..."
+              class="w-full border border-[#D8D2C7] p-3 text-sm focus:outline-none focus:border-[#3D3730]"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3D3730] mb-1.5">
+              4. Apa yang membuat kalian akhirnya yakin untuk melangkah ke pernikahan ini?
+            </label>
+            <textarea id="turning_point" rows="3" placeholder="Titik balik atau hal paling meyakinkan dari pasangan..."
+              class="w-full border border-[#D8D2C7] p-3 text-sm focus:outline-none focus:border-[#3D3730]"></textarea>
+          </div>
+
+          <div class="bg-[#FAF8F5] border border-[#E5E0D8] p-4">
+            <label class="block text-xs font-semibold text-[#3D3730] mb-1.5">
+              5. Story / Pesan Khusus untuk Diangkat ke dalam Foto atau Video
+            </label>
+            <textarea id="photo_video_brief" rows="4" placeholder="Apakah ada cerita tertentu, barang kenangan, hobi bersama, atau suasana yang ingin kalian abadikan dalam sesi nanti?"
+              class="w-full border border-[#D8D2C7] bg-white p-3 text-sm focus:outline-none focus:border-[#3D3730]"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BOOKED VENDORS -->
+      <div id="tabPanel2" class="hidden bg-white border border-t-0 border-[#E5E0D8] p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-display text-2xl font-semibold">Daftar Vendor Terkonfirmasi</h2>
+            <p class="text-xs text-[#8C8275] mt-1">Catat vendor yang sudah di-book untuk Pre-Wedding, Sangjit, maupun Wedding.</p>
+          </div>
+          <button type="button" onclick="addVendorRow()"
+            class="bg-[#3D3730] text-white px-3.5 py-2 text-xs font-medium self-start">
+            + Tambah Vendor
+          </button>
+        </div>
+
+        <div id="vendorListContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 3: FAMILY BIO & STORY -->
+      <div id="tabPanel3" class="hidden bg-white border border-t-0 border-[#E5E0D8] p-6 sm:p-8 space-y-6">
+        <div>
+          <h2 class="font-serif-display text-2xl font-semibold">Biodata & Cerita Keluarga</h2>
+          <p class="text-xs text-[#8C8275] mt-1">Membantu tim kami mengenal orang-orang terkasih kalian agar lebih akrab dan hangat saat sesi acara.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="space-y-4 border border-[#EFECE6] p-4 bg-[#FAF8F5]">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5C554C]">Keluarga Mempelai Pria</h3>
+            <div>
+              <label class="block text-xs font-medium mb-1">Nama Papa & Mama (beserta sapaan)</label>
+              <textarea id="groom_parents" rows="2" placeholder="Contoh: Papa Budi & Mama Susi"
+                class="w-full border border-[#D8D2C7] bg-white p-2.5 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Saudara Kandung (Kakak / Adik)</label>
+              <textarea id="groom_siblings" rows="3" placeholder="Contoh:&#10;- Kakak: Kevin (sudah menikah dengan Clara)&#10;- Adik: Michelle"
+                class="w-full border border-[#D8D2C7] bg-white p-2.5 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-4 border border-[#EFECE6] p-4 bg-[#FAF8F5]">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#5C554C]">Keluarga Mempelai Wanita</h3>
+            <div>
+              <label class="block text-xs font-medium mb-1">Nama Papa & Mama (beserta sapaan)</label>
+              <textarea id="bride_parents" rows="2" placeholder="Contoh: Papa Hendra & Mama Linda"
+                class="w-full border border-[#D8D2C7] bg-white p-2.5 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Saudara Kandung (Kakak / Adik)</label>
+              <textarea id="bride_siblings" rows="3" placeholder="Contoh:&#10;- Kakak: Jessica&#10;- Adik: Daniel"
+                class="w-full border border-[#D8D2C7] bg-white p-2.5 text-sm"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM DESKRIPSI KELUARGA TERPISAH DI DALAM TAB 3 -->
+        <div class="border-t border-[#E5E0D8] pt-6 space-y-4">
+          <h3 class="font-serif-display text-xl font-semibold">Cerita & Dinamika Keluarga</h3>
+          <div>
+            <label class="block text-xs font-medium text-[#5C554C] mb-1">
+              Keluarga Besar / Figur Penting yang Dekat (Kakek, Nenek, Wali, dll.)
+            </label>
+            <textarea id="extended_vip" rows="2" placeholder="Sebutkan jika ada anggota keluarga besar yang wajib diprioritaskan saat sesi foto..."
+              class="w-full border border-[#D8D2C7] p-3 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#5C554C] mb-1">
+              Deskripsi Tentang Keluarga Kalian (Karakter, Kebiasaan, atau Catatan Khusus)
+            </label>
+            <textarea id="family_story_notes" rows="4" placeholder="Ceritakan sedikit tentang kedekatan kalian dengan keluarga, apakah tipe keluarga yang ceria/ramai atau cenderung pemalu di depan kamera, dll."
+              class="w-full border border-[#D8D2C7] p-3 text-sm"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: VISUAL REFERENCES -->
+      <div id="tabPanel4" class="hidden bg-white border border-t-0 border-[#E5E0D8] p-6 sm:p-8 space-y-6">
+        <div>
+          <h2 class="font-serif-display text-2xl font-semibold">Referensi Foto & Moodboard</h2>
+          <p class="text-xs text-[#8C8275] mt-1">Unggah contoh pose, nuansa warna, atau referensi lokasi yang kalian sukai.</p>
+        </div>
+
+        <!-- UPLOAD & ADD LINK CONTROLS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF8F5] border border-[#E5E0D8] p-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Upload Foto dari Galeri</label>
+            <input type="file" id="refFileInput" accept="image/*" multiple onchange="handleFileUpload(event)"
+              class="block w-full text-xs text-[#5C554C] file:mr-3 file:py-2 file:px-3 file:border-0 file:bg-[#3D3730] file:text-white file:text-xs cursor-pointer" />
+            <p id="uploadStatus" class="text-[11px] text-[#8C8275] mt-1.5"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Atau Tempel URL Gambar</label>
+            <div class="flex gap-2">
+              <input type="url" id="refUrlInput" placeholder="https://..."
+                class="w-full border border-[#D8D2C7] bg-white px-3 py-1.5 text-xs" />
+              <button type="button" onclick="addReferenceByUrl()"
+                class="bg-[#3D3730] text-white px-3 py-1.5 text-xs shrink-0">
+                Tambah
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="referenceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODE 2: REVIEW SUMMARY KONSEP ================= -->
+    <div id="reviewContainer" class="hidden mt-6 bg-white border border-[#E5E0D8] p-6 sm:p-10 space-y-8">
+      <div class="border-b border-[#EFECE6] pb-4">
+        <p class="text-xs uppercase tracking-[0.2em] text-[#8C8275]">Concept Summary Review</p>
+        <h2 class="font-serif-display text-3xl font-semibold mt-1">Rangkuman Cerita & Konsep Sesi</h2>
+        <p class="text-xs text-[#6E665C] mt-1">Silakan periksa kembali seluruh detail cerita yang akan menjadi acuan tim kami.</p>
+      </div>
+      <div id="reviewBody" class="space-y-8 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- STICKY BOTTOM SAVE BAR -->
+  <div id="bottomBar" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-[#E2DDD4] px-4 py-3 z-40">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <span id="saveIndicator" class="text-xs text-[#8C8275]">Perubahan belum disimpan</span>
+      <div class="flex gap-2">
+        <button type="button" onclick="savePortalData('Draft')"
+          class="border border-[#3D3730] text-[#3D3730] px-4 py-2 text-xs font-medium hover:bg-[#F7F5F0]">
+          Simpan Draft
+        </button>
+        <button type="button" onclick="savePortalData('Submitted')"
+          class="bg-[#3D3730] text-white px-5 py-2 text-xs font-medium hover:bg-[#2A2621]">
+          Simpan & Konfirmasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const clientId = urlParams.get('c') || '';
+    let clientPasscode = sessionStorage.getItem(`pass_${clientId}`) || '';
+
+    let vendorsState = [];
+    let referencesState = [];
+    let profileState = {};
+
+    async function callApi(payload) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json.status !== 'success') throw new Error(json.message || 'Gagal memproses permintaan');
+      return json.data;
+    }
+
+    // INIT
+    (async function init() {
+      if (!clientId) {
+        document.getElementById('statusMessage').textContent = 'Link tidak valid. Pastikan menggunakan link khusus dari studio.';
+        return;
+      }
+      await loadClientData();
+    })();
+
+    async function loadClientData() {
+      try {
+        const res = await callApi({
+          action: 'getClientBundle',
+          client_id: clientId,
+          passcode: clientPasscode
+        });
+
+        if (res.require_passcode) {
+          document.getElementById('statusScreen').classList.add('hidden');
+          document.getElementById('passcodeScreen').classList.remove('hidden');
+          document.getElementById('gateCoupleName').textContent = res.couple_name;
+          return;
+        }
+
+        profileState = res.profile;
+        document.getElementById('statusScreen').classList.add('hidden');
+        document.getElementById('passcodeScreen').classList.add('hidden');
+        document.getElementById('portalApp').classList.remove('hidden');
+        document.getElementById('bottomBar').classList.remove('hidden');
+
+        document.getElementById('headerCoupleName').textContent = res.profile.couple_name;
+        document.getElementById('headerMeta').textContent = `${res.profile.event_type || ''} ${res.profile.event_date ? '• ' + String(res.profile.event_date).slice(0,10) : ''}`;
+
+        // Populate Story
+        const s = res.story || {};
+        document.getElementById('how_we_met').value = s.how_we_met || '';
+        document.getElementById('dating_vibe').value = s.dating_vibe || '';
+        document.getElementById('memorable_moments').value = s.memorable_moments || '';
+        document.getElementById('turning_point').value = s.turning_point || '';
+        document.getElementById('photo_video_brief').value = s.photo_video_brief || '';
+
+        // Populate Family
+        const f = res.family || {};
+        document.getElementById('groom_parents').value = f.groom_parents || '';
+        document.getElementById('bride_parents').value = f.bride_parents || '';
+        document.getElementById('groom_siblings').value = f.groom_siblings || '';
+        document.getElementById('bride_siblings').value = f.bride_siblings || '';
+        document.getElementById('extended_vip').value = f.extended_vip || '';
+        document.getElementById('family_story_notes').value = f.family_story_notes || '';
+
+        // Populate Vendors
+        vendorsState = res.vendors && res.vendors.length ? res.vendors : [
+          { session_type: 'Pre-Wedding', category: 'MUA & Hairdo', vendor_name: '', instagram_contact: '', notes: '' }
+        ];
+        renderVendors();
+
+        // Populate References
+        referencesState = res.references || [];
+        renderReferences();
+
+        document.getElementById('saveIndicator').textContent = `Status: ${res.profile.status}`;
+      } catch (err) {
+        document.getElementById('statusMessage').textContent = err.message;
+      }
+    }
+
+    document.getElementById('passcodeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clientPasscode = document.getElementById('clientPasscodeInput').value.trim();
+      sessionStorage.setItem(`pass_${clientId}`, clientPasscode);
+      await loadClientData();
+    });
+
+    // TAB NAVIGATION
+    function switchTab(tabNum) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`tabPanel${i}`).classList.toggle('hidden', i !== tabNum);
+        const btn = document.getElementById(`tabBtn${i}`);
+        btn.className = i === tabNum ? 'py-3.5 px-1 tab-active transition' : 'py-3.5 px-1 tab-inactive transition';
+      }
+    }
+
+    // MODE SWITCHER (EDIT vs REVIEW)
+    function switchMode(mode) {
+      const isEdit = mode === 'edit';
+      document.getElementById('editContainer').classList.toggle('hidden', !isEdit);
+      document.getElementById('reviewContainer').classList.toggle('hidden', isEdit);
+
+      document.getElementById('modeEditBtn').className = isEdit
+        ? 'px-4 py-1.5 text-xs font-medium bg-[#3D3730] text-white transition'
+        : 'px-4 py-1.5 text-xs font-medium text-[#6E665C] hover:text-black transition';
+
+      document.getElementById('modeReviewBtn').className = !isEdit
+        ? 'px-4 py-1.5 text-xs font-medium bg-[#3D3730] text-white transition'
+        : 'px-4 py-1.5 text-xs font-medium text-[#6E665C] hover:text-black transition';
+
+      if (!isEdit) buildReviewSummary();
+    }
+
+    // VENDORS LOGIC
+    function renderVendors() {
+      const container = document.getElementById('vendorListContainer');
+      container.innerHTML = '';
+      vendorsState.forEach((v, idx) => {
+        const div = document.createElement('div');
+        div.className = 'border border-[#E5E0D8] bg-[#FAF8F5] p-4 space-y-3';
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#5C554C]">Vendor #${idx + 1}</span>
+            <button type="button" onclick="removeVendorRow(${idx})" class="text-xs text-red-600 hover:underline">Hapus</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] text-[#6E665C] mb-1">Untuk Sesi</label>
+              <select onchange="vendorsState[${idx}].session_type = this.value"
+                class="w-full border border-[#D8D2C7] bg-white px-2.5 py-2 text-xs">
+                <option value="Pre-Wedding" ${v.session_type === 'Pre-Wedding' ? 'selected' : ''}>Pre-Wedding</option>
+                <option value="Sangjit" ${v.session_type === 'Sangjit' ? 'selected' : ''}>Sangjit</option>
+                <option value="Wedding" ${v.session_type === 'Wedding' ? 'selected' : ''}>Wedding Day</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#6E665C] mb-1">Kategori Vendor</label>
+              <input type="text" value="${v.category || ''}" placeholder="MUA / Gown / WO / Venue"
+                oninput="vendorsState[${idx}].category = this.value"
+                class="w-full border border-[#D8D2C7] bg-white px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#6E665C] mb-1">Nama Vendor</label>
+              <input type="text" value="${v.vendor_name || ''}" placeholder="Nama vendor"
+                oninput="vendorsState[${idx}].vendor_name = this.value"
+                class="w-full border border-[#D8D2C7] bg-white px-2.5 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-[#6E665C] mb-1">Instagram / Kontak</label>
+              <input type="text" value="${v.instagram_contact || ''}" placeholder="@instagram atau No WA"
+                oninput="vendorsState[${idx}].instagram_contact = this.value"
+                class="w-full border border-[#D8D2C7] bg-white px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#6E665C] mb-1">Catatan (Jadwal Fitting / Detail)</label>
+              <input type="text" value="${v.notes || ''}" placeholder="Opsional"
+                oninput="vendorsState[${idx}].notes = this.value"
+                class="w-full border border-[#D8D2C7] bg-white px-2.5 py-2 text-xs" />
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addVendorRow() {
+      vendorsState.push({ session_type: 'Wedding', category: '', vendor_name: '', instagram_contact: '', notes: '' });
+      renderVendors();
+    }
+
+    function removeVendorRow(idx) {
+      vendorsState.splice(idx, 1);
+      renderVendors();
+    }
+
+    // REFERENCES LOGIC (Kompresi otomatis sebelum upload ke Drive)
+    function compressImage(file, maxWidth = 1600, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth || h > maxWidth) {
+              if (w > h) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+              else { w = Math.round(w * maxWidth / h); h = maxWidth; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileUpload(event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+      const statusEl = document.getElementById('uploadStatus');
+
+      for (let i = 0; i < files.length; i++) {
+        statusEl.textContent = `Mengunggah foto ${i + 1} dari ${files.length}...`;
+        try {
+          const base64 = await compressImage(files[i]);
+          const uploaded = await callApi({
+            action: 'uploadReferenceImage',
+            client_id: clientId,
+            fileName: files[i].name,
+            mimeType: 'image/jpeg',
+            base64Data: base64
+          });
+          referencesState.push({
+            ref_id: uploaded.file_id,
+            image_url: uploaded.image_url,
+            source_type: 'Upload',
+            caption: ''
+          });
+          renderReferences();
+        } catch (err) {
+          alert(`Gagal upload ${files[i].name}: ${err.message}`);
+        }
+      }
+      statusEl.textContent = 'Upload selesai. Jangan lupa klik Simpan di bawah.';
+      event.target.value = '';
+    }
+
+    function addReferenceByUrl() {
+      const input = document.getElementById('refUrlInput');
+      const url = input.value.trim();
+      if (!url) return;
+      referencesState.push({
+        ref_id: `url-${Date.now()}`,
+        image_url: url,
+        source_type: 'Link',
+        caption: ''
+      });
+      input.value = '';
+      renderReferences();
+    }
+
+    function renderReferences() {
+      const grid = document.getElementById('referenceGrid');
+      grid.innerHTML = '';
+      referencesState.forEach((r, idx) => {
+        const card = document.createElement('div');
+        card.className = 'border border-[#E5E0D8] bg-[#FAF8F5] flex flex-col';
+        card.innerHTML = `
+          <div class="relative">
+            <img src="${r.image_url}" alt="Ref" class="w-full h-52 object-cover bg-[#EFECE6]" />
+            <button type="button" onclick="removeReference(${idx})"
+              class="absolute top-2 right-2 bg-black/70 text-white text-[11px] px-2 py-1">
+              Hapus
+            </button>
+          </div>
+          <div class="p-3">
+            <input type="text" value="${r.caption || ''}" placeholder="Catatan (misal: suka pose / lighting ini)..."
+              oninput="referencesState[${idx}].caption = this.value"
+              class="w-full border border-[#D8D2C7] bg-white px-2.5 py-1.5 text-xs" />
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function removeReference(idx) {
+      referencesState.splice(idx, 1);
+      renderReferences();
+    }
+
+    // COLLECT PAYLOAD & SAVE
+    function collectCurrentPayload(status) {
+      return {
+        status,
+        story: {
+          how_we_met: document.getElementById('how_we_met').value.trim(),
+          dating_vibe: document.getElementById('dating_vibe').value.trim(),
+          memorable_moments: document.getElementById('memorable_moments').value.trim(),
+          turning_point: document.getElementById('turning_point').value.trim(),
+          photo_video_brief: document.getElementById('photo_video_brief').value.trim()
+        },
+        vendors: vendorsState,
+        family: {
+          groom_parents: document.getElementById('groom_parents').value.trim(),
+          bride_parents: document.getElementById('bride_parents').value.trim(),
+          groom_siblings: document.getElementById('groom_siblings').value.trim(),
+          bride_siblings: document.getElementById('bride_siblings').value.trim(),
+          extended_vip: document.getElementById('extended_vip').value.trim(),
+          family_story_notes: document.getElementById('family_story_notes').value.trim()
+        },
+        references: referencesState
+      };
+    }
+
+    async function savePortalData(status) {
+      const indicator = document.getElementById('saveIndicator');
+      indicator.textContent = 'Menyimpan data...';
+      try {
+        const payload = collectCurrentPayload(status);
+        await callApi({
+          action: 'saveClientBundle',
+          client_id: clientId,
+          passcode: clientPasscode,
+          payload
+        });
+        indicator.textContent = status === 'Submitted'
+          ? 'Terkonfirmasi & tersimpan!'
+          : 'Draft tersimpan.';
+        if (status === 'Submitted') {
+          switchMode('review');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } catch (err) {
+        indicator.textContent = 'Gagal menyimpan.';
+        alert(err.message);
+      }
+    }
+
+    // BUILD EDITORIAL REVIEW SUMMARY
+    function buildReviewSummary() {
+      const data = collectCurrentPayload('Preview');
+      const body = document.getElementById('reviewBody');
+
+      body.innerHTML = `
+        <div>
+          <h3 class="text-xs uppercase tracking-[0.2em] text-[#8C8275] font-semibold mb-3">I. Our Love Story</h3>
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs font-semibold text-[#5C554C]">Awal Pertemuan & Gaya Pacaran</p>
+              <p class="whitespace-pre-line mt-1">${data.story.how_we_met || '-'}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-[#5C554C]">Vibe Hubungan</p>
+              <p class="mt-1">${data.story.dating_vibe || '-'}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-[#5C554C]">Momen Paling Berkesan</p>
+              <p class="whitespace-pre-line mt-1">${data.story.memorable_moments || '-'}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-[#5C554C]">Alasan Yakin Melangkah ke Pernikahan</p>
+              <p class="whitespace-pre-line mt-1">${data.story.turning_point || '-'}</p>
+            </div>
+            <div class="bg-[#FAF8F5] border border-[#E5E0D8] p-4">
+              <p class="text-xs font-semibold text-[#3D3730]">Cerita untuk Konsep Foto & Video</p>
+              <p class="whitespace-pre-line mt-1">${data.story.photo_video_brief || '-'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-[#EFECE6] pt-6">
+          <h3 class="text-xs uppercase tracking-[0.2em] text-[#8C8275] font-semibold mb-3">II. Booked Vendors</h3>
+          ${data.vendors.filter(v => v.vendor_name).length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${data.vendors.filter(v => v.vendor_name).map(v => `
+                <div class="border border-[#EFECE6] p-3 bg-[#FAF8F5]">
+                  <span class="text-[11px] uppercase tracking-wider text-[#8C8275]">${v.session_type} • ${v.category}</span>
+                  <p class="font-semibold mt-0.5">${v.vendor_name}</p>
+                  <p class="text-xs text-[#6E665C]">${v.instagram_contact || ''} ${v.notes ? '— ' + v.notes : ''}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="text-xs text-[#8C8275]">Belum ada vendor ditambahkan.</p>'}
+        </div>
+
+        <div class="border-t border-[#EFECE6] pt-6">
+          <h3 class="text-xs uppercase tracking-[0.2em] text-[#8C8275] font-semibold mb-3">III. Family & Inner Circle</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-[#FAF8F5] p-4 border border-[#EFECE6]">
+              <p class="text-xs font-semibold">Keluarga Mempelai Pria</p>
+              <p class="whitespace-pre-line mt-1 text-xs">${data.family.groom_parents || '-'}</p>
+              <p class="whitespace-pre-line mt-2 text-xs text-[#5C554C]">${data.family.groom_siblings || ''}</p>
+            </div>
+            <div class="bg-[#FAF8F5] p-4 border border-[#EFECE6]">
+              <p class="text-xs font-semibold">Keluarga Mempelai Wanita</p>
+              <p class="whitespace-pre-line mt-1 text-xs">${data.family.bride_parents || '-'}</p>
+              <p class="whitespace-pre-line mt-2 text-xs text-[#5C554C]">${data.family.bride_siblings || ''}</p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <p class="text-xs font-semibold text-[#5C554C]">Catatan & Dinamika Keluarga</p>
+            <p class="whitespace-pre-line mt-1">${data.family.extended_vip || ''} ${data.family.family_story_notes ? '\n' + data.family.family_story_notes : ''}</p>
+          </div>
+        </div>
+
+        <div class="border-t border-[#EFECE6] pt-6">
+          <h3 class="text-xs uppercase tracking-[0.2em] text-[#8C8275] font-semibold mb-3">IV. Visual References</h3>
+          ${data.references.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-0">
+              ${data.references.map(r => `
+                <div class="border border-[#E5E0D8]">
+                  <img src="${r.image_url}" class="w-full h-40 object-cover" />
+                  <p class="p-2 text-[11px] text-[#5C554C]">${r.caption || '-'}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="text-xs text-[#8C8275]">Belum ada foto referensi.</p>'}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
