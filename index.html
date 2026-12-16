@@ -106,8 +106,8 @@
   </div>
 
   <!-- LOADING / ERROR STATE -->
-  <div id="statusScreen" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-8 h-8 border border-[#3B342C]/30 border-t-[#3B342C] rounded-full animate-spin mb-4"></div>
+  <div id="statusScreen" class="flex flex-col items-center justify-center p-6 text-center py-12">
+    <div id="statusSpinner" class="w-8 h-8 border border-[#3B342C]/30 border-t-[#3B342C] rounded-full animate-spin mb-4"></div>
     <p id="statusMessage" class="font-serif-editorial italic text-xl text-[#686056]">Menyiapkan ruang cerita kalian...</p>
   </div>
 
@@ -117,7 +117,7 @@
     <!-- TOP BRAND BAR -->
     <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-[#968D80] pb-5">
       <span>LIEXIANDE</span>
-      <span id="topStatusBadge" class="px-2.5 py-1 bg-[#EDE8DF] text-[#3B342C] font-medium tracking-[0.14em]">DRAFT</span>
+      <span id="topStatusBadge" class="px-2.5 py-1 bg-[#EDE8DF] text-[#3B342C] font-medium tracking-[0.14em]">NEW FORM</span>
     </div>
 
     <!-- EDITORIAL HERO HEADER -->
@@ -126,8 +126,53 @@
         <p class="text-[11px] uppercase tracking-[0.3em] text-[#968D80] mb-3">
           Storytelling & Concept Brief
         </p>
-        <h1 id="headerCoupleName" class="font-serif-editorial text-4xl sm:text-6xl font-medium tracking-tight text-[#26231F] leading-[1.08]"></h1>
-        <p id="headerMeta" class="text-xs sm:text-sm text-[#686056] mt-3 tracking-wide"></p>
+
+        <!-- TAMPILAN JIKA SUDAH ADA PROFIL KLIEN (?c=...) -->
+        <div id="existingClientHeader">
+          <h1 id="headerCoupleName" class="font-serif-editorial text-4xl sm:text-6xl font-medium tracking-tight text-[#26231F] leading-[1.08]"></h1>
+          <p id="headerMeta" class="text-xs sm:text-sm text-[#686056] mt-3 tracking-wide"></p>
+        </div>
+
+        <!-- TAMPILAN JIKA DIBUKA KOSONG (TANPA ?c=...) -> BUAT KLIEN BARU -->
+        <div id="newClientHeader" class="hidden text-left bg-white border border-[#E2DBD0] p-5 sm:p-6 space-y-4">
+          <div class="text-center border-b border-[#F2EDE4] pb-3">
+            <span class="text-[10px] uppercase tracking-[0.24em] text-[#968D80] font-semibold">New Client Entry</span>
+            <h1 class="font-serif-editorial text-3xl sm:text-4xl font-medium text-[#26231F] mt-0.5">
+              Mulai Cerita Baru
+            </h1>
+            <p class="text-xs text-[#686056] mt-1">
+              Lengkapi identitas pasangan di bawah ini—saat disimpan, profil & folder khusus akan otomatis dibuat.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] uppercase tracking-wider text-[#686056] font-semibold mb-1">
+                Nama Pasangan *
+              </label>
+              <input type="text" id="newCoupleNameInput" placeholder="Contoh: Riki & Princy"
+                class="editorial-input w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-[#686056] font-semibold mb-1">
+                Tanggal Acara
+              </label>
+              <input type="date" id="newEventDateInput"
+                class="editorial-input w-full px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#686056] font-semibold mb-1">
+              Jenis Paket / Acara
+            </label>
+            <select id="newEventTypeInput" class="editorial-input w-full px-3.5 py-2.5 text-sm">
+              <option value="Pre-Wedding, Sangjit & Wedding">Pre-Wedding, Sangjit & Wedding</option>
+              <option value="Pre-Wedding & Wedding">Pre-Wedding & Wedding</option>
+              <option value="Sangjit & Wedding">Sangjit & Wedding</option>
+              <option value="Pre-Wedding Only">Pre-Wedding Only</option>
+              <option value="Wedding Day">Wedding Day</option>
+            </select>
+          </div>
+        </div>
 
         <div class="w-12 h-[1px] bg-[#D6CEC0] mx-auto my-5"></div>
 
@@ -216,7 +261,7 @@
 
         <div class="space-y-6">
           <div class="bg-white border border-[#EAE4D9] p-5 space-y-2">
-            <label id="labelHowWeMet" class="block text-xs sm:text-sm font-semibold text-[#26231F]">
+            <label class="block text-xs sm:text-sm font-semibold text-[#26231F]">
               Bagaimana awal kalian bertemu & seperti apa gaya pacaran kalian?
             </label>
             <p class="text-xs text-[#968D80]">Awal kenalan, proses pendekatan, dan kebiasaan seru saat pacaran.</p>
@@ -243,7 +288,7 @@
           </div>
 
           <div class="bg-white border border-[#EAE4D9] p-5 space-y-2">
-            <label id="labelMoments" class="block text-xs sm:text-sm font-semibold text-[#26231F]">
+            <label class="block text-xs sm:text-sm font-semibold text-[#26231F]">
               Momen apa yang paling berkesan atau menarik dari perjalanan kalian?
             </label>
             <p class="text-xs text-[#968D80]">Bisa perjalanan berdua, cerita lucu, atau fase penting yang paling membekas.</p>
@@ -253,7 +298,7 @@
           </div>
 
           <div class="bg-white border border-[#EAE4D9] p-5 space-y-2">
-            <label id="labelTurningPoint" class="block text-xs sm:text-sm font-semibold text-[#26231F]">
+            <label class="block text-xs sm:text-sm font-semibold text-[#26231F]">
               Apa yang membuat kalian akhirnya yakin untuk melangkah ke pernikahan?
             </label>
             <p class="text-xs text-[#968D80]">Hal atau titik balik yang membuat kalian merasa pasangan ini adalah rumah.</p>
@@ -266,10 +311,10 @@
             <span class="inline-block text-[10px] uppercase tracking-[0.22em] text-[#686056] font-semibold">
               Visual Storytelling Space
             </span>
-            <label id="labelPhotoVideoBrief" class="block text-sm sm:text-base font-semibold text-[#26231F]">
+            <label class="block text-sm sm:text-base font-semibold text-[#26231F]">
               Ada story khusus yang ingin disampaikan lewat foto atau video?
             </label>
-            <p id="hintPhotoVideoBrief" class="text-xs text-[#686056]">
+            <p class="text-xs text-[#686056]">
               Misalnya properti bermakna, surat/pesan untuk pasangan, lokasi favorit, atau cerita kecil yang ingin divisualisasikan.
             </p>
             <textarea id="photo_video_brief" rows="4" oninput="updateProgress()"
@@ -277,7 +322,7 @@
               class="editorial-input w-full p-3.5 text-sm leading-relaxed mt-2"></textarea>
           </div>
 
-          <!-- BLOK DINAMIS PER SESI (PRE-WEDDING / SANGJIT / WEDDING) -->
+          <!-- BLOK DINAMIS PER SESI -->
           <div id="dynamicSessionSections" class="space-y-4"></div>
 
           <!-- FORM OPSIONAL TAMBAHAN -->
@@ -382,7 +427,6 @@
           </div>
         </div>
 
-        <!-- FORM DESKRIPSI KELUARGA TERPISAH DI TAB 3 -->
         <div class="bg-[#F2EDE4] border border-[#DDD4C5] p-5 sm:p-6 space-y-5">
           <div>
             <span class="text-[10px] uppercase tracking-[0.22em] text-[#686056] font-semibold">Family Notes</span>
@@ -484,7 +528,8 @@
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const clientId = urlParams.get('c') || '';
+    let clientId = urlParams.get('c') || '';
+    let isNewClientMode = !clientId;
     let clientPasscode = sessionStorage.getItem(`pass_${clientId}`) || '';
 
     let activeSessions = ['Pre-Wedding', 'Wedding'];
@@ -537,11 +582,33 @@
 
     (async function init() {
       if (!clientId) {
-        document.getElementById('statusMessage').textContent = 'Link tidak ditemukan. Pastikan membuka link khusus dari studio.';
+        setupBlankNewClientPortal();
         return;
       }
       await loadClientData();
     })();
+
+    function setupBlankNewClientPortal() {
+      isNewClientMode = true;
+      document.getElementById('statusScreen').classList.add('hidden');
+      document.getElementById('portalApp').classList.remove('hidden');
+      document.getElementById('bottomBar').classList.remove('hidden');
+      document.getElementById('existingClientHeader').classList.add('hidden');
+      document.getElementById('newClientHeader').classList.remove('hidden');
+      document.getElementById('topStatusBadge').textContent = 'NEW FORM';
+
+      activeSessions = ['Pre-Wedding', 'Wedding'];
+      renderSessionSelector();
+      renderDynamicSessionSections();
+
+      vendorsState = [
+        { session_type: 'Pre-Wedding', category: '', vendor_name: '', instagram_contact: '', notes: '' }
+      ];
+      renderVendors();
+      renderReferences();
+      updateProgress();
+      document.getElementById('saveIndicator').textContent = 'Form kosong siap diisi sebagai klien baru';
+    }
 
     function inferSessionsFromEventType(eventType) {
       const text = String(eventType || '').toLowerCase();
@@ -567,11 +634,14 @@
           return;
         }
 
+        isNewClientMode = false;
         profileState = res.profile;
         document.getElementById('statusScreen').classList.add('hidden');
         document.getElementById('passcodeScreen').classList.add('hidden');
         document.getElementById('portalApp').classList.remove('hidden');
         document.getElementById('bottomBar').classList.remove('hidden');
+        document.getElementById('newClientHeader').classList.add('hidden');
+        document.getElementById('existingClientHeader').classList.remove('hidden');
 
         document.title = `${res.profile.couple_name} — Story & Concept Brief`;
         document.getElementById('headerCoupleName').textContent = res.profile.couple_name;
@@ -629,6 +699,7 @@
         updateProgress();
         document.getElementById('saveIndicator').textContent = `Status: ${res.profile.status || 'Draft'}`;
       } catch (err) {
+        document.getElementById('statusSpinner').classList.add('hidden');
         document.getElementById('statusMessage').textContent = err.message;
       }
     }
@@ -854,18 +925,44 @@
       });
     }
 
+    async function ensureClientExistsBeforeUpload() {
+      if (clientId) return clientId;
+      const coupleName = (document.getElementById('newCoupleNameInput').value || '').trim();
+      if (!coupleName) {
+        alert('Isi Nama Pasangan terlebih dahulu sebelum mengunggah foto referensi.');
+        document.getElementById('newCoupleNameInput').focus();
+        throw new Error('Nama pasangan belum diisi');
+      }
+      const created = await callApi({
+        action: 'createClient',
+        pin: '123456',
+        data: {
+          couple_name: coupleName,
+          event_type: document.getElementById('newEventTypeInput').value,
+          event_date: document.getElementById('newEventDateInput').value,
+          passcode: ''
+        }
+      });
+      clientId = created.client_id;
+      isNewClientMode = false;
+      const cleanUrl = `${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(clientId)}`;
+      window.history.replaceState({}, '', cleanUrl);
+      return clientId;
+    }
+
     async function handleFileUpload(event) {
       const files = Array.from(event.target.files);
       if (!files.length) return;
       const statusEl = document.getElementById('uploadStatus');
 
-      for (let i = 0; i < files.length; i++) {
-        statusEl.textContent = `Mengunggah foto ${i + 1} dari ${files.length}...`;
-        try {
+      try {
+        const activeId = await ensureClientExistsBeforeUpload();
+        for (let i = 0; i < files.length; i++) {
+          statusEl.textContent = `Mengunggah foto ${i + 1} dari ${files.length}...`;
           const base64 = await compressImage(files[i]);
           const uploaded = await callApi({
             action: 'uploadReferenceImage',
-            client_id: clientId,
+            client_id: activeId,
             fileName: files[i].name,
             mimeType: 'image/jpeg',
             base64Data: base64
@@ -878,12 +975,15 @@
           });
           renderReferences();
           updateProgress();
-        } catch (err) {
-          alert(`Gagal upload ${files[i].name}: ${err.message}`);
         }
+        statusEl.textContent = 'Selesai diunggah. Klik Simpan agar tersimpan di database.';
+      } catch (err) {
+        if (err.message !== 'Nama pasangan belum diisi') {
+          alert(`Gagal upload: ${err.message}`);
+        }
+      } finally {
+        event.target.value = '';
       }
-      statusEl.textContent = 'Selesai diunggah. Klik Simpan agar tersimpan di database.';
-      event.target.value = '';
     }
 
     function addReferenceByUrl() {
@@ -962,6 +1062,34 @@
       const indicator = document.getElementById('saveIndicator');
       indicator.textContent = 'Menyimpan perubahan...';
       try {
+        if (!clientId) {
+          const coupleName = (document.getElementById('newCoupleNameInput').value || '').trim();
+          if (!coupleName) {
+            alert('Silakan isi Nama Pasangan terlebih dahulu.');
+            document.getElementById('newCoupleNameInput').focus();
+            indicator.textContent = 'Nama pasangan wajib diisi';
+            return;
+          }
+          const created = await callApi({
+            action: 'createClient',
+            pin: '123456',
+            data: {
+              couple_name: coupleName,
+              event_type: document.getElementById('newEventTypeInput').value,
+              event_date: document.getElementById('newEventDateInput').value,
+              passcode: ''
+            }
+          });
+          clientId = created.client_id;
+          isNewClientMode = false;
+          const cleanUrl = `${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(clientId)}`;
+          window.history.replaceState({}, '', cleanUrl);
+          document.getElementById('headerCoupleName').textContent = created.couple_name;
+          document.getElementById('headerMeta').textContent = `${created.event_type || ''}${created.event_date ? '  •  ' + String(created.event_date).slice(0,10) : ''}`;
+          document.getElementById('newClientHeader').classList.add('hidden');
+          document.getElementById('existingClientHeader').classList.remove('hidden');
+        }
+
         const payload = collectCurrentPayload(status);
         await callApi({
           action: 'saveClientBundle',
