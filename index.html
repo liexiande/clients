@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Our Story & Concept Brief — LIEXIANDE</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -13,6 +14,7 @@
       --bg-soft: #EFEAE1;
       --olive-dark: #555E47;
       --olive-deep: #3E4533;
+      --gold-accent: #C89D4C;
       --charcoal: #2B2A27;
       --ink-main: #26231F;
       --ink-muted: #6E675D;
@@ -80,7 +82,6 @@
       border-color: var(--olive-dark);
     }
 
-    /* Smooth panel reveal without layout jump */
     @keyframes fadeEditorial {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -90,13 +91,39 @@
       animation: fadeEditorial 0.24s ease forwards;
     }
 
-    /* Device-aware refinements */
     html[data-device="mobile"] .parallax-bg {
       transform: scale(1.04) !important;
     }
+
+    /* Custom subtle scrollbar inside modal */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: #CFC6B7;
+      border-radius: 999px;
+    }
+
+    @media print {
+      body > *:not(#summaryModal) {
+        display: none !important;
+      }
+      #summaryModal {
+        position: static !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .modal-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen pb-24">
+<body class="min-h-screen pb-28">
 
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwblV2WE5zuXBZPoaTaWm8nICyR6V2savjPiuaUbKn6C0bKuWvD57YifP5kxIERzllYCA/exec';
@@ -130,7 +157,7 @@
   <!-- MAIN CLIENT PORTAL -->
   <div id="portalApp" class="hidden w-full">
 
-    <!-- 1. TOP NAVIGATION BAR (SEPERTI REFERENSI) -->
+    <!-- 1. TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-30 bg-[#FCFBF8]/95 backdrop-blur-md border-b border-[#E3DDD2]">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 min-w-0">
         <a href="#top" class="flex items-center gap-2.5 min-w-0 shrink-0">
@@ -140,17 +167,19 @@
           </span>
         </a>
 
-        <nav class="flex items-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-[#5B554C] overflow-x-auto no-scrollbar">
-          <button type="button" onclick="switchMode('edit'); switchTab(1);" class="hover:text-[#26231F] whitespace-nowrap shrink-0">Story</button>
-          <button type="button" onclick="switchMode('edit'); switchTab(2);" class="hover:text-[#26231F] whitespace-nowrap shrink-0">Vendors</button>
-          <button type="button" onclick="switchMode('edit'); switchTab(3);" class="hover:text-[#26231F] whitespace-nowrap shrink-0">Family</button>
-          <button type="button" onclick="switchMode('edit'); switchTab(4);" class="hover:text-[#26231F] whitespace-nowrap shrink-0">References</button>
-          <button type="button" onclick="switchMode('review');" class="font-semibold text-[#555E47] hover:underline whitespace-nowrap shrink-0">Summary</button>
+        <nav class="flex items-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-[#5B554C] overflow-x-auto">
+          <button type="button" onclick="switchTab(1); scrollToWorkspace();" class="hover:text-[#26231F] whitespace-nowrap shrink-0">Story</button>
+          <button type="button" onclick="switchTab(2); scrollToWorkspace();" class="hover:text-[#26231F] whitespace-nowrap shrink-0">Vendors</button>
+          <button type="button" onclick="switchTab(3); scrollToWorkspace();" class="hover:text-[#26231F] whitespace-nowrap shrink-0">Family</button>
+          <button type="button" onclick="switchTab(4); scrollToWorkspace();" class="hover:text-[#26231F] whitespace-nowrap shrink-0">References</button>
+          <button type="button" onclick="openSummaryModal();" class="font-semibold text-[#555E47] hover:underline whitespace-nowrap shrink-0">
+            Cek Ringkasan
+          </button>
         </nav>
       </div>
     </header>
 
-    <!-- 2. HERO BANNER (FOTO LATAR + TIPOGRAFI EDITORIAL + TOMBOL AKSI) -->
+    <!-- 2. HERO BANNER -->
     <section id="top" class="relative overflow-hidden min-h-[440px] sm:min-h-[520px] flex items-center justify-center bg-[#3A352F]">
       <div id="heroParallaxBg" class="parallax-bg absolute inset-0 bg-cover bg-center scale-105 opacity-75"
         style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=80');">
@@ -176,7 +205,6 @@
           </p>
         </div>
 
-        <!-- Session Selector Pills -->
         <div class="pt-2 space-y-2">
           <p class="text-[10px] uppercase tracking-[0.24em] text-[#EFEAE1]/90">Sesi yang Diambil</p>
           <div id="sessionSelector" class="flex flex-wrap justify-center gap-2">
@@ -195,25 +223,23 @@
           </div>
         </div>
 
-        <!-- Primary Action Buttons (Seperti Tombol Hero pada Referensi) -->
         <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onclick="switchMode('edit'); document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });"
+          <button type="button" onclick="scrollToWorkspace();"
             class="bg-[#4E5347] hover:bg-[#3E4238] text-white text-xs uppercase tracking-[0.2em] font-medium px-6 py-3 border border-white/25 transition">
             ISI BRIEF SEKARANG
           </button>
-          <button type="button" onclick="switchMode('review'); document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });"
+          <button type="button" onclick="openSummaryModal();"
             class="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white text-xs uppercase tracking-[0.2em] font-medium px-5 py-3 border border-white/40 transition">
-            REVIEW SUMMARY
+            CEK RINGKASAN & PDF
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 3. CELEBRATION / NEW CLIENT BAND (2 KOLOM SEPERTI BAGIAN "WE CAN'T WAIT TO CELEBRATE" PADA REFERENSI) -->
+    <!-- 3. CELEBRATION / NEW CLIENT BAND -->
     <section class="bg-[#F8F5F0] border-b border-[#E3DDD2] py-12 sm:py-16 px-4 sm:px-6">
       <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-w-0">
 
-        <!-- Left Column: Editorial Copy & Event Info -->
         <div class="lg:col-span-6 space-y-4 min-w-0">
           <div class="flex items-center gap-3">
             <span class="text-[11px] uppercase tracking-[0.26em] text-[#6E675D] whitespace-nowrap">JOIN OUR CREATIVE BRIEF</span>
@@ -228,7 +254,6 @@
             Bagikan cerita pertemuan, karakter hubungan, daftar vendor, biodata keluarga, dan referensi visual kalian agar tim studio dapat merancang konsep foto & video yang paling autentik.
           </p>
 
-          <!-- Two Info Columns with Vertical Divider (Seperti Tanggal & Lokasi pada Referensi) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E3DDD2]">
             <div class="flex items-start gap-3 min-w-0">
               <svg class="w-5 h-5 text-[#555E47] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -254,7 +279,7 @@
           </div>
 
           <div class="pt-1">
-            <button type="button" onclick="switchMode('edit'); document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });"
+            <button type="button" onclick="scrollToWorkspace();"
               class="inline-flex items-center gap-2 border border-[#B8B0A2] bg-white hover:bg-[#EFEAE1] text-[#26231F] text-[11px] uppercase tracking-[0.2em] font-medium px-5 py-2.5 transition">
               <span>MULAI MENGISI</span>
               <span>→</span>
@@ -262,7 +287,6 @@
           </div>
         </div>
 
-        <!-- Right Column: Form Klien Baru (Jika Tanpa ?c=...) atau Kartu Foto + Progress (Jika Sudah Ada ?c=...) -->
         <div class="lg:col-span-6 min-w-0">
           <!-- Form Kosong Klien Baru -->
           <div id="newClientFormBox" class="hidden bg-[#FCFBF8] border border-[#E3DDD2] p-5 sm:p-7 shadow-sm space-y-4">
@@ -308,21 +332,26 @@
             </button>
           </div>
 
-          <!-- Kartu Visual + Progress untuk Klien yang Sudah Ada -->
+          <!-- Kartu Visual + Elegant Progress Bar & Active Process Info -->
           <div id="existingClientVisualCard" class="bg-[#FCFBF8] border border-[#E3DDD2] p-4 sm:p-5 shadow-sm space-y-4">
             <div class="aspect-[4/3] w-full overflow-hidden bg-[#EFEAE1]">
               <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80"
                 alt="Editorial Couple Moment" class="w-full h-full object-cover" />
             </div>
-            <div class="flex items-center justify-between gap-4">
-              <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-[0.22em] text-[#6E675D]">BRIEF COMPLETION</p>
-                <p class="font-serif-ed text-xl text-[#26231F] truncate">Kelengkapan Cerita & Detail</p>
+
+            <div class="bg-[#F8F5F0] border border-[#E6E0D4] p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-[0.22em] text-[#6E675D] font-semibold">BRIEF COMPLETION</p>
+                  <p id="cardProcessText" class="text-xs font-medium text-[#26231F] truncate mt-0.5">
+                    Menunggu pengisian data cerita & detail
+                  </p>
+                </div>
+                <span id="heroProgressPct" class="font-serif-ed text-3xl font-semibold text-[#555E47] shrink-0">0%</span>
               </div>
-              <span id="heroProgressPct" class="font-serif-ed text-3xl font-semibold text-[#555E47] shrink-0">0%</span>
-            </div>
-            <div class="w-full h-1.5 bg-[#EFEAE1] overflow-hidden">
-              <div id="heroProgressFill" class="h-full bg-[#555E47] transition-all duration-300" style="width: 0%"></div>
+              <div class="w-full h-2 bg-[#E6E0D4] overflow-hidden rounded-full">
+                <div id="heroProgressFill" class="h-full bg-gradient-to-r from-[#555E47] to-[#C89D4C] transition-all duration-300 rounded-full" style="width: 0%"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -330,9 +359,8 @@
       </div>
     </section>
 
-    <!-- 4. OLIVE SAGE BANNER WITH BOTANICAL VECTOR ORNAMENTS (SEPERTI PITA HIJAU BERDAUN PADA REFERENSI) -->
+    <!-- 4. OLIVE SAGE BANNER WITH BOTANICAL ORNAMENTS -->
     <section class="relative overflow-hidden bg-[#5C644E] text-white py-12 sm:py-14 px-4">
-      <!-- Left Botanical Vector -->
       <svg class="pointer-events-none hidden sm:block absolute -left-4 top-1/2 -translate-y-1/2 w-40 h-44 text-[#9BA38A]/45" viewBox="0 0 160 180" fill="none">
         <path d="M18 165 C42 120, 68 75, 118 22" stroke="currentColor" stroke-width="1.5"/>
         <path d="M55 102 C32 95, 22 76, 28 56 C48 64, 58 80, 55 102 Z" stroke="currentColor" stroke-width="1.3"/>
@@ -340,7 +368,6 @@
         <path d="M84 64 C108 66, 126 54, 134 34 C112 36, 94 46, 84 64 Z" stroke="currentColor" stroke-width="1.3"/>
       </svg>
 
-      <!-- Right Botanical Vector -->
       <svg class="pointer-events-none hidden sm:block absolute -right-4 top-1/2 -translate-y-1/2 w-40 h-44 text-[#9BA38A]/45 scale-x-[-1]" viewBox="0 0 160 180" fill="none">
         <path d="M18 165 C42 120, 68 75, 118 22" stroke="currentColor" stroke-width="1.5"/>
         <path d="M55 102 C32 95, 22 76, 28 56 C48 64, 58 80, 55 102 Z" stroke="currentColor" stroke-width="1.3"/>
@@ -371,10 +398,32 @@
       </div>
     </section>
 
-    <!-- 5. MAIN FORM & REVIEW WORKSPACE -->
-    <main id="workspaceSection" class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 min-w-0">
+    <!-- 5. MAIN FORM WORKSPACE + ELEGANT STEP/SECTION PROGRESS BAR -->
+    <main id="workspaceSection" class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 min-w-0 space-y-5">
 
-      <!-- MODE 1: FORM 4 TAB -->
+      <!-- Elegant Workspace Progress & Active Process Banner -->
+      <div class="bg-[#FCFBF8] border border-[#E3DDD2] p-4 sm:p-5 shadow-sm space-y-3 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="processDot" class="w-2.5 h-2.5 rounded-full bg-[#555E47] shrink-0"></span>
+            <p id="workspaceProcessLabel" class="text-xs sm:text-sm font-medium text-[#26231F] truncate">
+              Proses aktif: Mengisi Chapter 01 — Our Love Story
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span id="workspaceProgressText" class="text-xs font-semibold text-[#555E47]">0% selesai</span>
+            <button type="button" onclick="openSummaryModal()"
+              class="text-[11px] uppercase tracking-[0.14em] font-semibold px-3 py-1 bg-[#EFEAE1] hover:bg-[#E4DDD0] text-[#26231F] transition">
+              Pop-Up Ringkasan & PDF
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-[#EFEAE1] overflow-hidden rounded-full">
+          <div id="workspaceProgressFill" class="h-full bg-[#555E47] transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- FORM 4 TAB -->
       <div id="editContainer" class="space-y-4 min-w-0">
         <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FCFBF8] border border-[#E3DDD2] p-2">
           <button onclick="switchTab(1)" id="tabBtn1" class="py-3 px-3 text-left transition tab-pill-active min-w-0">
@@ -408,7 +457,7 @@
               Bagaimana awal kalian bertemu & seperti apa gaya pacaran kalian?
             </label>
             <p class="text-xs text-[#7A7267]">Awal kenalan, proses pendekatan, dan kebiasaan seru saat pacaran.</p>
-            <textarea id="how_we_met" rows="4" oninput="updateProgress()"
+            <textarea id="how_we_met" rows="4" oninput="updateProgress('Menulis cerita awal pertemuan & gaya pacaran...')"
               placeholder="Ceritakan awal mula kalian ketemu, momen PDKT, dan keseharian kalian berdua..."
               class="editorial-input w-full p-3.5 text-sm leading-relaxed mt-1"></textarea>
           </div>
@@ -425,7 +474,7 @@
               <button type="button" onclick="toggleVibeChip(this, 'Adventurous')" class="vibe-chip text-xs px-3 py-1.5 border border-[#D8D0C2] bg-[#FAF8F4] text-[#4F483F]">Adventurous</button>
               <button type="button" onclick="toggleVibeChip(this, 'Timeless Classic')" class="vibe-chip text-xs px-3 py-1.5 border border-[#D8D0C2] bg-[#FAF8F4] text-[#4F483F]">Timeless Classic</button>
             </div>
-            <input type="text" id="dating_vibe" oninput="updateProgress()"
+            <input type="text" id="dating_vibe" oninput="updateProgress('Memperbarui karakter & vibe hubungan...')"
               placeholder="Contoh: Hangat, banyak bercanda receh, dan saling melengkapi..."
               class="editorial-input w-full px-3.5 py-2.5 text-sm" />
           </div>
@@ -435,7 +484,7 @@
               Momen apa yang paling berkesan atau menarik dari perjalanan kalian?
             </label>
             <p class="text-xs text-[#7A7267]">Bisa perjalanan berdua, cerita lucu, atau fase penting yang paling membekas.</p>
-            <textarea id="memorable_moments" rows="4" oninput="updateProgress()"
+            <textarea id="memorable_moments" rows="4" oninput="updateProgress('Menulis momen paling berkesan...')"
               placeholder="Tuliskan momen yang paling kalian ingat dan sering diceritakan ulang..."
               class="editorial-input w-full p-3.5 text-sm leading-relaxed mt-1"></textarea>
           </div>
@@ -445,7 +494,7 @@
               Apa yang membuat kalian akhirnya yakin untuk melangkah ke pernikahan?
             </label>
             <p class="text-xs text-[#7A7267]">Hal atau titik balik yang membuat kalian merasa pasangan ini adalah rumah.</p>
-            <textarea id="turning_point" rows="3" oninput="updateProgress()"
+            <textarea id="turning_point" rows="3" oninput="updateProgress('Menulis titik balik menuju pernikahan...')"
               placeholder="Ceritakan alasan yang paling membuat kalian mantap menuju pernikahan..."
               class="editorial-input w-full p-3.5 text-sm leading-relaxed mt-1"></textarea>
           </div>
@@ -460,12 +509,12 @@
             <p class="text-xs text-[#6E675D]">
               Misalnya properti bermakna, surat/pesan untuk pasangan, lokasi favorit, atau cerita kecil yang ingin divisualisasikan.
             </p>
-            <textarea id="photo_video_brief" rows="4" oninput="updateProgress()"
+            <textarea id="photo_video_brief" rows="4" oninput="updateProgress('Menyusun ide cerita foto & video...')"
               placeholder="Tulis ide cerita, pesan, atau nuansa yang ingin hadir di hasil foto & video kalian..."
               class="editorial-input w-full p-3.5 text-sm leading-relaxed mt-2"></textarea>
           </div>
 
-          <!-- OPTIONAL NOTES LIST (BISA TAMBAH FORM JIKA ADA > 1 CONCERN) -->
+          <!-- OPTIONAL NOTES LIST -->
           <div class="bg-white border border-[#EAE4D9] p-4 sm:p-6 space-y-5 min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2EDE4] pb-3.5">
               <div class="min-w-0">
@@ -521,13 +570,13 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-[#26231F] mb-1.5">Papa & Mama (Nama & Sapaan)</label>
-                <textarea id="groom_parents" rows="2" oninput="updateProgress()"
+                <textarea id="groom_parents" rows="2" oninput="updateProgress('Mengisi data Papa & Mama mempelai pria...')"
                   placeholder="Contoh: Papa Budi & Mama Susi"
                   class="editorial-input w-full p-3 text-sm"></textarea>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-[#26231F] mb-1.5">Saudara Kandung (Kakak / Adik)</label>
-                <textarea id="groom_siblings" rows="3" oninput="updateProgress()"
+                <textarea id="groom_siblings" rows="3" oninput="updateProgress('Mengisi saudara kandung mempelai pria...')"
                   placeholder="Contoh:&#10;- Kakak: Kevin&#10;- Adik: Michelle"
                   class="editorial-input w-full p-3 text-sm"></textarea>
               </div>
@@ -540,13 +589,13 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-[#26231F] mb-1.5">Papa & Mama (Nama & Sapaan)</label>
-                <textarea id="bride_parents" rows="2" oninput="updateProgress()"
+                <textarea id="bride_parents" rows="2" oninput="updateProgress('Mengisi data Papa & Mama mempelai wanita...')"
                   placeholder="Contoh: Papa Hendra & Mama Linda"
                   class="editorial-input w-full p-3 text-sm"></textarea>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-[#26231F] mb-1.5">Saudara Kandung (Kakak / Adik)</label>
-                <textarea id="bride_siblings" rows="3" oninput="updateProgress()"
+                <textarea id="bride_siblings" rows="3" oninput="updateProgress('Mengisi saudara kandung mempelai wanita...')"
                   placeholder="Contoh:&#10;- Kakak: Jessica&#10;- Adik: Daniel"
                   class="editorial-input w-full p-3 text-sm"></textarea>
               </div>
@@ -563,7 +612,7 @@
               <label class="block text-xs font-semibold text-[#26231F] mb-1.5">
                 Keluarga Besar / Figur Penting (Opa, Oma, Tante/Om, Wali, dll.)
               </label>
-              <textarea id="extended_vip" rows="2" oninput="updateProgress()"
+              <textarea id="extended_vip" rows="2" oninput="updateProgress('Mengisi keluarga besar / figur penting...')"
                 placeholder="Sebutkan anggota keluarga besar atau figur spesial yang perlu diprioritaskan saat sesi foto..."
                 class="editorial-input w-full p-3 text-sm"></textarea>
             </div>
@@ -572,7 +621,7 @@
               <label class="block text-xs font-semibold text-[#26231F] mb-1.5">
                 Deskripsi Tentang Keluarga Kalian
               </label>
-              <textarea id="family_story_notes" rows="4" oninput="updateProgress()"
+              <textarea id="family_story_notes" rows="4" oninput="updateProgress('Menulis deskripsi tentang keluarga...')"
                 placeholder="Ceritakan karakter keluarga kalian, kedekatan bersama, atau hal penting yang sebaiknya tim kami ketahui..."
                 class="editorial-input w-full p-3.5 text-sm leading-relaxed"></textarea>
             </div>
@@ -612,27 +661,9 @@
           <div id="referenceGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
         </div>
       </div>
-
-      <!-- MODE 2: REVIEW SUMMARY KONSEP -->
-      <div id="reviewContainer" class="hidden panel-enter bg-[#FCFBF8] border border-[#E3DDD2] p-5 sm:p-10 space-y-8 min-w-0">
-        <div class="border-b border-[#E3DDD2] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div class="min-w-0">
-            <p class="text-[11px] uppercase tracking-[0.26em] text-[#6E675D]">Editorial Concept Summary</p>
-            <h2 class="font-serif-ed text-3xl sm:text-4xl font-medium text-[#26231F] mt-1">Ringkasan Cerita & Konsep</h2>
-            <p class="text-xs sm:text-sm text-[#6E675D] mt-1">
-              Tinjau kembali seluruh poin cerita dan detail kalian sebelum masuk ke tahap penyusunan konsep sesi.
-            </p>
-          </div>
-          <button type="button" onclick="switchMode('edit')"
-            class="border border-[#4F5348] text-[#4F5348] px-4 py-2 text-xs font-medium hover:bg-[#EFEAE1] transition shrink-0 self-start sm:self-auto">
-            Kembali Edit Form
-          </button>
-        </div>
-        <div id="reviewBody" class="space-y-8 text-sm leading-relaxed min-w-0"></div>
-      </div>
     </main>
 
-    <!-- 6. DETAILS BAND (SEPERTI BAGIAN FOTO KIRI + TEKS KANAN PADA REFERENSI) -->
+    <!-- 6. DETAILS BAND -->
     <section class="bg-[#FCFBF8] border-t border-[#E3DDD2]">
       <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center">
         <div class="aspect-[4/3] md:aspect-auto md:h-full min-h-[260px] overflow-hidden bg-[#EFEAE1]">
@@ -646,12 +677,12 @@
           </div>
           <h3 class="font-serif-ed text-3xl sm:text-4xl font-medium text-[#26231F]">The Details That Matter</h3>
           <p class="font-serif-ed italic text-lg text-[#5D564C] leading-relaxed">
-            Setiap catatan kecil tentang keluarga, jadwal vendor, maupun nuansa yang kalian sukai membantu tim kami bekerja lebih tenang dan terarah.
+            Buka ringkasan lengkap dalam satu halaman pop-up untuk mengecek seluruh isian atau mengunduhnya dalam bentuk PDF.
           </p>
           <div class="pt-1">
-            <button type="button" onclick="switchMode('review'); document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });"
+            <button type="button" onclick="openSummaryModal();"
               class="border border-[#B8B0A2] bg-white hover:bg-[#EFEAE1] text-[#26231F] text-[11px] uppercase tracking-[0.2em] font-medium px-5 py-2.5 transition">
-              CEK RINGKASAN →
+              CEK RINGKASAN & PDF →
             </button>
           </div>
         </div>
@@ -670,28 +701,86 @@
     </footer>
   </div>
 
-  <!-- STICKY BOTTOM SAVE BAR -->
-  <div id="bottomBar" class="hidden fixed bottom-0 inset-x-0 bg-[#FCFBF8]/95 backdrop-blur-md border-t border-[#E3DDD2] px-4 py-3 z-40">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 min-w-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-2 h-2 rounded-full bg-[#555E47] shrink-0"></span>
-        <span id="saveIndicator" class="text-xs text-[#5B554C] truncate">Siap disimpan</span>
+  <!-- STICKY BOTTOM PROGRESS & SAVE BAR -->
+  <div id="bottomBar" class="hidden fixed bottom-0 inset-x-0 bg-[#FCFBF8]/95 backdrop-blur-md border-t border-[#E3DDD2] px-3 sm:px-6 py-2.5 z-40">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+      <!-- Progress & Active Process Info -->
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span id="bottomProgressBadge" class="text-[11px] font-bold px-2 py-0.5 bg-[#EFEAE1] text-[#555E47] shrink-0">0%</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="bottomSpinner" class="hidden w-3 h-3 border border-[#555E47]/30 border-t-[#555E47] rounded-full animate-spin shrink-0"></span>
+            <span id="saveIndicator" class="text-xs text-[#4F483F] truncate font-medium">Siap disimpan</span>
+          </div>
+          <div class="w-full h-1 bg-[#EAE4D9] overflow-hidden rounded-full mt-1">
+            <div id="bottomProgressFill" class="h-full bg-[#555E47] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
       </div>
-      <div class="flex gap-2 shrink-0">
+
+      <!-- Action Buttons -->
+      <div class="flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="openSummaryModal()"
+          class="border border-[#B8B0A2] bg-white text-[#26231F] px-3 py-2 text-xs font-medium hover:bg-[#EFEAE1] transition">
+          Ringkasan
+        </button>
         <button type="button" onclick="savePortalData('Draft')"
           class="border border-[#4F5348] text-[#4F5348] px-3.5 py-2 text-xs font-medium hover:bg-[#EFEAE1] transition">
           Simpan Draft
         </button>
         <button type="button" onclick="savePortalData('Submitted')"
-          class="bg-[#4F5348] text-white px-4 sm:px-5 py-2 text-xs font-medium hover:bg-[#3A3E35] transition">
+          class="bg-[#4F5348] text-white px-4 py-2 text-xs font-medium hover:bg-[#3A3E35] transition">
           Simpan & Review
         </button>
       </div>
     </div>
   </div>
 
+  <!-- ELEGANT ONE-PAGE POP-UP SUMMARY MODAL + PDF DOWNLOAD -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-[#1E1B18]/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center"
+    onclick="if (event.target === this) closeSummaryModal();">
+    <div class="bg-[#FCFBF8] border border-[#E3DDD2] max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl min-w-0">
+
+      <!-- Modal Top Bar (No-Print) -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 bg-[#F5F1E9] border-b border-[#E3DDD2] shrink-0">
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.26em] text-[#555E47] font-semibold">ONE-PAGE BRIEF SUMMARY</p>
+          <h3 class="font-serif-ed text-2xl sm:text-3xl font-medium text-[#26231F] truncate">Ringkasan Cerita & Konsep</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="downloadPdfBtn" onclick="downloadSummaryPdf()"
+            class="bg-[#555E47] hover:bg-[#3F4634] text-white px-4 py-2 text-xs uppercase tracking-[0.14em] font-medium transition flex items-center gap-1.5">
+            <span>Download PDF</span>
+          </button>
+          <button type="button" onclick="closeSummaryModal()"
+            class="border border-[#C9C0B1] bg-white hover:bg-[#EFEAE1] text-[#26231F] px-3.5 py-2 text-xs font-medium transition">
+            Tutup ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable One-Page Content -->
+      <div id="pdfSummaryContent" class="modal-scroll overflow-y-auto p-5 sm:p-9 space-y-7 bg-[#FCFBF8] text-sm leading-relaxed min-w-0">
+        <!-- Header inside PDF/Popup -->
+        <div class="border-b border-[#DDD4C5] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.28em] text-[#6E675D]">LIEXIANDE • CLIENT CONCEPT BRIEF</p>
+            <h2 id="modalCoupleTitle" class="font-serif-ed text-3xl sm:text-4xl font-semibold text-[#26231F] mt-1"></h2>
+            <p id="modalMetaLine" class="text-xs text-[#6E675D] mt-1"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[10px] uppercase tracking-[0.2em] text-[#6E675D] block">Kelengkapan Brief</span>
+            <span id="modalCompletionBadge" class="font-serif-ed text-2xl font-semibold text-[#555E47]">0%</span>
+          </div>
+        </div>
+
+        <div id="reviewBody" class="space-y-7 min-w-0"></div>
+      </div>
+
+    </div>
+  </div>
+
   <script>
-    // Auto-detect device type (mobile / tablet / desktop) & safe scroll parallax
     function detectDeviceClass() {
       const w = window.innerWidth;
       let type = 'desktop';
@@ -723,10 +812,15 @@
       }
     }, { passive: true });
 
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSummaryModal();
+    });
+
     const urlParams = new URLSearchParams(window.location.search);
     let clientId = urlParams.get('c') || '';
     let clientPasscode = sessionStorage.getItem(`pass_${clientId}`) || '';
 
+    let activeTab = 1;
     let activeSessions = ['Pre-Wedding', 'Wedding'];
     let optionalNotesList = [
       { topic: 'Pasangan kamu di mata kamu seperti apa?', note: '' }
@@ -734,9 +828,29 @@
     let vendorsState = [];
     let referencesState = [];
     let profileState = {};
+    let currentProcessText = 'Siap diisi';
+    let isBusy = false;
 
     const NOTE_DELIM = '\n===NOTE_ITEM===\n';
     const FIELD_DELIM = '::';
+
+    function setProcessStatus(text, busy = false) {
+      currentProcessText = text;
+      isBusy = busy;
+      const ind = document.getElementById('saveIndicator');
+      const wsLbl = document.getElementById('workspaceProcessLabel');
+      const cardLbl = document.getElementById('cardProcessText');
+      const spin = document.getElementById('bottomSpinner');
+      if (ind) ind.textContent = text;
+      if (wsLbl) wsLbl.textContent = `Proses: ${text}`;
+      if (cardLbl) cardLbl.textContent = text;
+      if (spin) spin.classList.toggle('hidden', !busy);
+    }
+
+    function scrollToWorkspace() {
+      const el = document.getElementById('workspaceSection');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function parseOptionalNotesList(partnerInEyes, extraNotes) {
       const items = [];
@@ -799,13 +913,13 @@
             <label class="block text-[11px] uppercase tracking-wider text-[#5B554C] mb-1">Topik / Concern</label>
             <input type="text" value="${escapeHtmlAttr(item.topic || '')}"
               placeholder="Contoh: Pasangan di mata aku / Pantangan / Detail khusus"
-              oninput="optionalNotesList[${idx}].topic = this.value; updateProgress();"
+              oninput="optionalNotesList[${idx}].topic = this.value; updateProgress('Mengedit topik catatan #${idx + 1}...');"
               class="editorial-input w-full px-3 py-2 text-xs font-medium" />
           </div>
           <div>
             <label class="block text-[11px] uppercase tracking-wider text-[#5B554C] mb-1">Isi Catatan</label>
             <textarea rows="3" placeholder="Tulis catatan atau sudut pandang di sini..."
-              oninput="optionalNotesList[${idx}].note = this.value; updateProgress();"
+              oninput="optionalNotesList[${idx}].note = this.value; updateProgress('Mengedit isi catatan #${idx + 1}...');"
               class="editorial-input w-full p-3 text-sm leading-relaxed">${item.note || ''}</textarea>
           </div>
         `;
@@ -817,6 +931,7 @@
     function addOptionalNoteItem() {
       optionalNotesList.push({ topic: '', note: '' });
       renderOptionalNotesList();
+      setProcessStatus(`Menambahkan form catatan #${optionalNotesList.length}`, false);
     }
 
     function removeOptionalNoteItem(idx) {
@@ -825,7 +940,7 @@
         optionalNotesList = [{ topic: 'Pasangan kamu di mata kamu seperti apa?', note: '' }];
       }
       renderOptionalNotesList();
-      updateProgress();
+      updateProgress(`Menghapus item catatan #${idx + 1}`);
     }
 
     function escapeHtmlAttr(str) {
@@ -870,8 +985,7 @@
       ];
       renderVendors();
       renderReferences();
-      updateProgress();
-      document.getElementById('saveIndicator').textContent = 'Form kosong siap diisi sebagai klien baru';
+      updateProgress('Form klien baru siap diisi');
     }
 
     function inferSessionsFromEventType(eventType) {
@@ -885,6 +999,7 @@
 
     async function loadClientData() {
       try {
+        setProcessStatus('Memuat data brief dari server...', true);
         const res = await callApi({
           action: 'getClientBundle',
           client_id: clientId,
@@ -956,8 +1071,7 @@
         referencesState = res.references || [];
         renderReferences();
 
-        updateProgress();
-        document.getElementById('saveIndicator').textContent = `Status: ${res.profile.status || 'Draft'}`;
+        updateProgress(`Data dimuat • Status: ${res.profile.status || 'Draft'}`);
       } catch (err) {
         document.getElementById('statusSpinner').classList.add('hidden');
         document.getElementById('statusMessage').textContent = err.message;
@@ -979,7 +1093,7 @@
         activeSessions.push(sessionName);
       }
       renderSessionSelector();
-      updateProgress();
+      updateProgress(`Sesi aktif diperbarui: ${activeSessions.join(', ')}`);
     }
 
     function renderSessionSelector() {
@@ -1012,7 +1126,7 @@
       const updated = exists ? current.filter(x => x !== label) : [...current, label];
       input.value = updated.join(', ');
       syncVibeChipsFromInput();
-      updateProgress();
+      updateProgress(`Memilih vibe: ${label}`);
     }
 
     function syncVibeChipsFromInput() {
@@ -1023,7 +1137,7 @@
       });
     }
 
-    function updateProgress() {
+    function updateProgress(processNote) {
       const fields = [
         'how_we_met', 'dating_vibe', 'memorable_moments', 'turning_point', 'photo_video_brief',
         'groom_parents', 'bride_parents', 'groom_siblings', 'bride_siblings', 'extended_vip', 'family_story_notes'
@@ -1038,14 +1152,33 @@
 
       const total = fields.length + 2;
       const pct = Math.min(100, Math.round((filled / total) * 100));
+
       const pctEl = document.getElementById('heroProgressPct');
       const fillEl = document.getElementById('heroProgressFill');
+      const wsFill = document.getElementById('workspaceProgressFill');
+      const wsTxt = document.getElementById('workspaceProgressText');
+      const botBadge = document.getElementById('bottomProgressBadge');
+      const botFill = document.getElementById('bottomProgressFill');
+
       if (pctEl) pctEl.textContent = `${pct}%`;
       if (fillEl) fillEl.style.width = `${pct}%`;
+      if (wsFill) wsFill.style.width = `${pct}%`;
+      if (wsTxt) wsTxt.textContent = `${pct}% selesai (${filled}/${total} bagian)`;
+      if (botBadge) botBadge.textContent = `${pct}%`;
+      if (botFill) botFill.style.width = `${pct}%`;
+
+      if (processNote) setProcessStatus(processNote, false);
       updateStatsStrip();
     }
 
     function switchTab(tabNum) {
+      activeTab = tabNum;
+      const names = {
+        1: 'Chapter 01 — Our Love Story',
+        2: 'Chapter 02 — Booked Vendors',
+        3: 'Chapter 03 — Family Bio',
+        4: 'Chapter 04 — Visual References'
+      };
       for (let i = 1; i <= 4; i++) {
         document.getElementById(`tabPanel${i}`).classList.toggle('hidden', i !== tabNum);
         const btn = document.getElementById(`tabBtn${i}`);
@@ -1053,15 +1186,7 @@
           ? 'py-3 px-3 text-left transition tab-pill-active min-w-0'
           : 'py-3 px-3 text-left transition tab-pill-inactive min-w-0';
       }
-    }
-
-    function switchMode(mode) {
-      const isEdit = mode === 'edit';
-      document.getElementById('editContainer').classList.toggle('hidden', !isEdit);
-      document.getElementById('reviewContainer').classList.toggle('hidden', isEdit);
-      if (!isEdit) {
-        buildReviewSummary();
-      }
+      setProcessStatus(`Membuka ${names[tabNum] || 'Form'}`, false);
     }
 
     function renderVendors() {
@@ -1078,7 +1203,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="min-w-0">
               <label class="block text-[11px] uppercase tracking-wider text-[#7A7267] mb-1">Sesi Acara</label>
-              <select onchange="vendorsState[${idx}].session_type = this.value; updateProgress();"
+              <select onchange="vendorsState[${idx}].session_type = this.value; updateProgress('Mengatur sesi vendor #${idx + 1}...');"
                 class="editorial-input w-full px-3 py-2 text-xs">
                 <option value="Pre-Wedding" ${v.session_type === 'Pre-Wedding' ? 'selected' : ''}>Pre-Wedding</option>
                 <option value="Sangjit" ${v.session_type === 'Sangjit' ? 'selected' : ''}>Sangjit</option>
@@ -1088,13 +1213,13 @@
             <div class="min-w-0">
               <label class="block text-[11px] uppercase tracking-wider text-[#7A7267] mb-1">Kategori</label>
               <input type="text" value="${escapeHtmlAttr(v.category || '')}" placeholder="MUA / Gown / WO / Venue"
-                oninput="vendorsState[${idx}].category = this.value"
+                oninput="vendorsState[${idx}].category = this.value; setProcessStatus('Mengedit kategori vendor #${idx + 1}...', false);"
                 class="editorial-input w-full px-3 py-2 text-xs" />
             </div>
             <div class="min-w-0">
               <label class="block text-[11px] uppercase tracking-wider text-[#7A7267] mb-1">Nama Vendor</label>
               <input type="text" value="${escapeHtmlAttr(v.vendor_name || '')}" placeholder="Nama vendor"
-                oninput="vendorsState[${idx}].vendor_name = this.value; updateProgress();"
+                oninput="vendorsState[${idx}].vendor_name = this.value; updateProgress('Mengedit nama vendor #${idx + 1}...');"
                 class="editorial-input w-full px-3 py-2 text-xs" />
             </div>
           </div>
@@ -1122,12 +1247,13 @@
       const defaultSess = activeSessions[0] || 'Wedding';
       vendorsState.push({ session_type: defaultSess, category: '', vendor_name: '', instagram_contact: '', notes: '' });
       renderVendors();
+      setProcessStatus(`Menambahkan baris vendor #${vendorsState.length}`, false);
     }
 
     function removeVendorRow(idx) {
       vendorsState.splice(idx, 1);
       renderVendors();
-      updateProgress();
+      updateProgress(`Menghapus vendor #${idx + 1}`);
     }
 
     function compressImage(file, maxWidth = 1600, quality = 0.8) {
@@ -1162,6 +1288,7 @@
         document.getElementById('newCoupleNameInput').focus();
         throw new Error('Nama pasangan belum diisi');
       }
+      setProcessStatus('Membuat profil klien baru...', true);
       const created = await callApi({
         action: 'createClient',
         pin: '123456',
@@ -1186,7 +1313,9 @@
       try {
         const activeId = await ensureClientExistsBeforeUpload();
         for (let i = 0; i < files.length; i++) {
-          statusEl.textContent = `Mengunggah foto ${i + 1} dari ${files.length}...`;
+          const msg = `Mengunggah foto referensi (${i + 1}/${files.length})...`;
+          statusEl.textContent = msg;
+          setProcessStatus(msg, true);
           const base64 = await compressImage(files[i]);
           const uploaded = await callApi({
             action: 'uploadReferenceImage',
@@ -1202,10 +1331,12 @@
             caption: ''
           });
           renderReferences();
-          updateProgress();
+          updateProgress(`Berhasil mengunggah ${i + 1} dari ${files.length} foto`);
         }
         statusEl.textContent = 'Selesai diunggah. Klik Simpan agar tersimpan di database.';
+        setProcessStatus('Upload selesai • Jangan lupa klik Simpan', false);
       } catch (err) {
+        setProcessStatus('Upload dibatalkan / gagal', false);
         if (err.message !== 'Nama pasangan belum diisi') {
           alert(`Gagal upload: ${err.message}`);
         }
@@ -1226,7 +1357,7 @@
       });
       input.value = '';
       renderReferences();
-      updateProgress();
+      updateProgress('Menambahkan referensi gambar via link');
     }
 
     function renderReferences() {
@@ -1245,7 +1376,7 @@
           </div>
           <div class="p-3">
             <input type="text" value="${escapeHtmlAttr(r.caption || '')}" placeholder="Catatan pose, mood, atau warna..."
-              oninput="referencesState[${idx}].caption = this.value"
+              oninput="referencesState[${idx}].caption = this.value; setProcessStatus('Mengedit catatan referensi #${idx + 1}...', false);"
               class="editorial-input w-full px-2.5 py-1.5 text-xs" />
           </div>
         `;
@@ -1257,7 +1388,7 @@
     function removeReference(idx) {
       referencesState.splice(idx, 1);
       renderReferences();
-      updateProgress();
+      updateProgress(`Menghapus referensi #${idx + 1}`);
     }
 
     function collectCurrentPayload(status) {
@@ -1289,17 +1420,18 @@
     }
 
     async function savePortalData(status) {
-      const indicator = document.getElementById('saveIndicator');
-      indicator.textContent = 'Menyimpan perubahan...';
+      if (isBusy) return;
+      setProcessStatus(status === 'Submitted' ? 'Menyimpan & menyiapkan ringkasan...' : 'Menyimpan draft ke server...', true);
       try {
         if (!clientId) {
           const coupleName = (document.getElementById('newCoupleNameInput').value || '').trim();
           if (!coupleName) {
+            setProcessStatus('Nama pasangan wajib diisi', false);
             alert('Silakan isi Nama Pasangan terlebih dahulu.');
             document.getElementById('newCoupleNameInput').focus();
-            indicator.textContent = 'Nama pasangan wajib diisi';
             return;
           }
+          setProcessStatus('Mendaftarkan profil klien baru...', true);
           const created = await callApi({
             action: 'createClient',
             pin: '123456',
@@ -1331,15 +1463,54 @@
           payload
         });
         document.getElementById('topStatusBadge').textContent = status.toUpperCase();
-        indicator.textContent = status === 'Submitted'
-          ? 'Tersimpan & siap direview!'
-          : 'Draft berhasil disimpan.';
+        const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setProcessStatus(status === 'Submitted' ? `Tersimpan (${nowTime}) • Siap direview` : `Draft tersimpan (${nowTime})`, false);
+
         if (status === 'Submitted') {
-          switchMode('review');
+          openSummaryModal();
         }
       } catch (err) {
-        indicator.textContent = 'Gagal menyimpan';
+        setProcessStatus('Gagal menyimpan perubahan', false);
         alert(err.message);
+      }
+    }
+
+    function openSummaryModal() {
+      buildReviewSummary();
+      document.getElementById('summaryModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setProcessStatus('Meninjau ringkasan satu halaman', false);
+    }
+
+    function closeSummaryModal() {
+      document.getElementById('summaryModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    async function downloadSummaryPdf() {
+      buildReviewSummary();
+      const coupleTitle = (document.getElementById('modalCoupleTitle').textContent || 'LIEXIANDE-Brief').trim();
+      const safeName = coupleTitle.replace(/[^a-zA-Z0-9-_]+/g, '_') || 'LIEXIANDE_Summary';
+      const el = document.getElementById('pdfSummaryContent');
+
+      setProcessStatus('Menghasilkan file PDF ringkasan...', true);
+      try {
+        if (typeof window.html2pdf === 'function') {
+          await window.html2pdf().set({
+            margin: [10, 10, 10, 10],
+            filename: `${safeName}_Summary.pdf`,
+            image: { type: 'jpeg', quality: 0.92 },
+            html2canvas: { scale: 2, useCORS: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(el).save();
+          setProcessStatus(`PDF "${safeName}_Summary.pdf" berhasil diunduh`, false);
+        } else {
+          setProcessStatus('Membuka mode cetak/simpan PDF...', false);
+          window.print();
+        }
+      } catch (err) {
+        setProcessStatus('Buka dialog print untuk menyimpan PDF', false);
+        window.print();
       }
     }
 
@@ -1349,44 +1520,49 @@
       const validVendors = data.vendors.filter(v => v.vendor_name || v.category);
       const validNotes = optionalNotesList.filter(it => (it.topic && it.topic.trim()) || (it.note && it.note.trim()));
 
+      const coupleName = (document.getElementById('headerCoupleName').textContent || document.getElementById('newCoupleNameInput').value || 'Our Story Brief').trim();
+      const metaText = (document.getElementById('headerMeta').textContent || '').trim();
+      const pctText = document.getElementById('heroProgressPct').textContent || '0%';
+
+      document.getElementById('modalCoupleTitle').textContent = coupleName;
+      document.getElementById('modalMetaLine').textContent = `${metaText ? metaText + '  •  ' : ''}Sesi: ${activeSessions.join(', ')}`;
+      document.getElementById('modalCompletionBadge').textContent = pctText;
+
       body.innerHTML = `
-        <section class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-[11px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">01 • Our Love Story & Brief</p>
-            <span class="text-xs text-[#5B554C]">Sesi: <strong class="text-[#26231F]">${activeSessions.join(', ')}</strong></span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white border border-[#EAE4D9] p-5 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] mb-1.5">Awal Pertemuan & Gaya Pacaran</p>
-              <p class="whitespace-pre-line text-[#26231F] break-words">${data.story.how_we_met || '—'}</p>
+        <section class="space-y-3">
+          <p class="text-[10px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">01 • Our Love Story & Brief</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] mb-1">Awal Pertemuan & Gaya Pacaran</p>
+              <p class="whitespace-pre-line text-[#26231F] break-words text-xs sm:text-sm">${data.story.how_we_met || '—'}</p>
             </div>
-            <div class="bg-white border border-[#EAE4D9] p-5 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] mb-1.5">Karakter & Vibe Hubungan</p>
-              <p class="text-[#26231F] break-words">${data.story.dating_vibe || '—'}</p>
+            <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] mb-1">Karakter & Vibe Hubungan</p>
+              <p class="text-[#26231F] break-words text-xs sm:text-sm">${data.story.dating_vibe || '—'}</p>
             </div>
-            <div class="bg-white border border-[#EAE4D9] p-5 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] mb-1.5">Momen Paling Berkesan</p>
-              <p class="whitespace-pre-line text-[#26231F] break-words">${data.story.memorable_moments || '—'}</p>
+            <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] mb-1">Momen Paling Berkesan</p>
+              <p class="whitespace-pre-line text-[#26231F] break-words text-xs sm:text-sm">${data.story.memorable_moments || '—'}</p>
             </div>
-            <div class="bg-white border border-[#EAE4D9] p-5 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] mb-1.5">Alasan Yakin Melangkah ke Pernikahan</p>
-              <p class="whitespace-pre-line text-[#26231F] break-words">${data.story.turning_point || '—'}</p>
+            <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] mb-1">Alasan Yakin Melangkah ke Pernikahan</p>
+              <p class="whitespace-pre-line text-[#26231F] break-words text-xs sm:text-sm">${data.story.turning_point || '—'}</p>
             </div>
           </div>
 
-          <div class="bg-[#F2EDE4] border border-[#DDD4C5] p-5 min-w-0">
-            <p class="text-[11px] uppercase tracking-wider text-[#555E47] font-semibold mb-1.5">Story untuk Konsep Foto & Video</p>
-            <p class="whitespace-pre-line text-[#26231F] break-words">${data.story.photo_video_brief || '—'}</p>
+          <div class="bg-[#F2EDE4] border border-[#DDD4C5] p-4 min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-[#555E47] font-semibold mb-1">Story untuk Konsep Foto & Video</p>
+            <p class="whitespace-pre-line text-[#26231F] break-words text-xs sm:text-sm">${data.story.photo_video_brief || '—'}</p>
           </div>
 
           ${validNotes.length ? `
-            <div class="bg-white border border-[#EAE4D9] p-5 space-y-3 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] font-semibold">Hal Lain yang Ingin Disampaikan (${validNotes.length})</p>
-              <ul class="space-y-3 list-disc pl-5">
+            <div class="bg-white border border-[#EAE4D9] p-4 space-y-2.5 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] font-semibold">Hal Lain yang Ingin Disampaikan (${validNotes.length})</p>
+              <ul class="space-y-2.5 list-disc pl-5">
                 ${validNotes.map(n => `
                   <li class="min-w-0">
                     <p class="text-xs font-semibold text-[#26231F] break-words">${n.topic || 'Catatan Tambahan'}</p>
-                    <p class="whitespace-pre-line text-[#26231F] mt-0.5 break-words">${n.note || '—'}</p>
+                    <p class="whitespace-pre-line text-[#26231F] mt-0.5 break-words text-xs sm:text-sm">${n.note || '—'}</p>
                   </li>
                 `).join('')}
               </ul>
@@ -1394,17 +1570,17 @@
           ` : ''}
         </section>
 
-        <section class="border-t border-[#E3DDD2] pt-8 space-y-4">
-          <p class="text-[11px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">02 • Booked Vendors</p>
+        <section class="border-t border-[#E3DDD2] pt-6 space-y-3">
+          <p class="text-[10px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">02 • Booked Vendors</p>
           ${validVendors.length ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               ${validVendors.map(v => `
-                <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
-                  <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-[#7A7267]">
+                <div class="bg-white border border-[#EAE4D9] p-3.5 min-w-0">
+                  <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[#7A7267]">
                     <span class="font-semibold text-[#555E47]">${v.session_type}</span>
                     <span class="truncate">${v.category || ''}</span>
                   </div>
-                  <p class="font-serif-ed text-2xl font-medium text-[#26231F] mt-1 break-words">${v.vendor_name || '—'}</p>
+                  <p class="font-serif-ed text-xl font-medium text-[#26231F] mt-0.5 break-words">${v.vendor_name || '—'}</p>
                   <p class="text-xs text-[#6E675D] mt-0.5 break-words">${v.instagram_contact || ''}${v.notes ? '  •  ' + v.notes : ''}</p>
                 </div>
               `).join('')}
@@ -1412,37 +1588,37 @@
           ` : '<p class="text-xs text-[#7A7267]">Belum ada vendor yang ditambahkan.</p>'}
         </section>
 
-        <section class="border-t border-[#E3DDD2] pt-8 space-y-4">
-          <p class="text-[11px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">03 • Family Bio & Story</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white border border-[#EAE4D9] p-5 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] mb-1">Keluarga Mempelai Pria</p>
-              <p class="font-medium text-[#26231F] whitespace-pre-line break-words">${data.family.groom_parents || '—'}</p>
-              <p class="text-xs text-[#6E675D] whitespace-pre-line mt-2.5 break-words">${data.family.groom_siblings || ''}</p>
+        <section class="border-t border-[#E3DDD2] pt-6 space-y-3">
+          <p class="text-[10px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">03 • Family Bio & Story</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] mb-1">Keluarga Mempelai Pria</p>
+              <p class="font-medium text-[#26231F] whitespace-pre-line break-words text-xs sm:text-sm">${data.family.groom_parents || '—'}</p>
+              <p class="text-xs text-[#6E675D] whitespace-pre-line mt-2 break-words">${data.family.groom_siblings || ''}</p>
             </div>
-            <div class="bg-white border border-[#EAE4D9] p-5 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#7A7267] mb-1">Keluarga Mempelai Wanita</p>
-              <p class="font-medium text-[#26231F] whitespace-pre-line break-words">${data.family.bride_parents || '—'}</p>
-              <p class="text-xs text-[#6E675D] whitespace-pre-line mt-2.5 break-words">${data.family.bride_siblings || ''}</p>
+            <div class="bg-white border border-[#EAE4D9] p-4 min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-[#7A7267] mb-1">Keluarga Mempelai Wanita</p>
+              <p class="font-medium text-[#26231F] whitespace-pre-line break-words text-xs sm:text-sm">${data.family.bride_parents || '—'}</p>
+              <p class="text-xs text-[#6E675D] whitespace-pre-line mt-2 break-words">${data.family.bride_siblings || ''}</p>
             </div>
           </div>
-          <div class="bg-[#F2EDE4] border border-[#DDD4C5] p-5 space-y-2 min-w-0">
-            <p class="text-[11px] uppercase tracking-wider text-[#555E47] font-semibold">Keluarga Besar & Deskripsi Keluarga</p>
-            <p class="whitespace-pre-line text-[#26231F] break-words">${data.family.extended_vip || '—'}</p>
-            <p class="whitespace-pre-line text-[#6E675D] break-words">${data.family.family_story_notes || ''}</p>
+          <div class="bg-[#F2EDE4] border border-[#DDD4C5] p-4 space-y-1.5 min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-[#555E47] font-semibold">Keluarga Besar & Deskripsi Keluarga</p>
+            <p class="whitespace-pre-line text-[#26231F] break-words text-xs sm:text-sm">${data.family.extended_vip || '—'}</p>
+            <p class="whitespace-pre-line text-[#6E675D] break-words text-xs">${data.family.family_story_notes || ''}</p>
           </div>
         </section>
 
-        <section class="border-t border-[#E3DDD2] pt-8 space-y-4">
-          <p class="text-[11px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">04 • Visual References</p>
+        <section class="border-t border-[#E3DDD2] pt-6 space-y-3">
+          <p class="text-[10px] uppercase tracking-[0.24em] text-[#6E675D] font-semibold">04 • Visual References</p>
           ${data.references.length ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               ${data.references.map(r => `
                 <div class="bg-white border border-[#EAE4D9] min-w-0">
                   <div class="aspect-[4/3] overflow-hidden bg-[#EFEAE1]">
                     <img src="${r.image_url}" class="w-full h-full object-cover" />
                   </div>
-                  <p class="p-3 text-xs text-[#6E675D] break-words">${r.caption || 'Tanpa catatan'}</p>
+                  <p class="p-2.5 text-xs text-[#6E675D] break-words">${r.caption || 'Tanpa catatan'}</p>
                 </div>
               `).join('')}
             </div>
