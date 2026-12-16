@@ -33,7 +33,6 @@
       font-family: 'Cormorant Garamond', serif;
     }
 
-    /* Parallax & Vector Layers */
     .parallax-layer {
       will-change: transform;
       transition: transform 0.06s linear;
@@ -132,14 +131,12 @@
 
     <!-- 1. PARALLAX HERO BANNER + FLOATING BRIEF CARD -->
     <section class="relative overflow-hidden min-h-[450px] sm:min-h-[500px] flex items-center bg-[#23201C]">
-      <!-- Parallax Background Visual -->
       <div id="heroParallaxBg" class="parallax-layer absolute inset-0 scale-110 bg-cover bg-center opacity-55"
         style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=80');">
       </div>
       <div class="absolute inset-0 bg-gradient-to-r from-[#1A1714]/85 via-[#1A1714]/60 to-[#1A1714]/35"></div>
 
-      <!-- Decorative Vector Botanical & Crest SVG -->
-      <svg class="parallax-layer pointer-events-none absolute -left-10 -bottom-10 w-64 h-64 text-[#C89D4C]/25" data-speed="0.14" viewBox="0 0 200 200" fill="none">
+      <svg class="parallax-layer pointer-events-none absolute -left-10 -bottom-10 w-64 h-64 text-[#C89D4C]/25" viewBox="0 0 200 200" fill="none">
         <circle cx="100" cy="100" r="82" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
         <path d="M40 160 C75 110, 115 80, 165 40" stroke="currentColor" stroke-width="1.2"/>
         <path d="M95 105 C85 80, 95 55, 115 45 C115 70, 108 90, 95 105 Z" stroke="currentColor" stroke-width="1.1"/>
@@ -147,7 +144,6 @@
       </svg>
 
       <div class="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left Title & Sessions -->
         <div class="lg:col-span-7 text-white space-y-4">
           <div class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-[#E6D8BE]">
             <span>LIEXIANDE • STORY & CONCEPT PORTAL</span>
@@ -208,7 +204,6 @@
                 <p class="text-[10px] uppercase tracking-[0.22em] text-[#8A394B] font-semibold">New Client Setup</p>
                 <h2 class="font-serif-editorial text-2xl font-semibold text-[#26231F]">Profil Klien Baru</h2>
               </div>
-              <!-- Vector Emblem -->
               <svg class="w-8 h-8 text-[#C89D4C]" viewBox="0 0 36 36" fill="none">
                 <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1.2"/>
                 <path d="M18 7 L20.5 15.5 L29 18 L20.5 20.5 L18 29 L15.5 20.5 L7 18 L15.5 15.5 Z" stroke="currentColor" stroke-width="1.1"/>
@@ -267,7 +262,7 @@
       </div>
     </section>
 
-    <!-- 2. RIBBON BAR (TERINSPIRASI DARI ACCENT BAR REFERENSI) -->
+    <!-- 2. RIBBON BAR -->
     <div class="bg-[#8A394B] text-white py-3.5 px-4">
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5">
@@ -283,7 +278,7 @@
       </div>
     </div>
 
-    <!-- 3. FOUR CHAPTER CARDS STRIP (TERINSPIRASI DARI DERETAN PROFIL/CARD REFERENSI) -->
+    <!-- 3. FOUR CHAPTER CARDS STRIP -->
     <section class="relative bg-white border-b border-[#E2DBD0] py-10 px-4">
       <div class="max-w-6xl mx-auto">
         <div class="text-center max-w-xl mx-auto mb-8">
@@ -293,28 +288,28 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <button type="button" onclick="switchMode('edit'); switchTab(1);"
-            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition relative overflow-hidden">
+            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition">
             <span class="font-serif-editorial italic text-3xl text-[#8A394B]">01</span>
             <h3 class="font-serif-editorial text-2xl font-semibold text-[#26231F] mt-1">Our Love Story</h3>
-            <p class="text-xs text-[#686056] mt-1">Awal bertemu, vibe hubungan, momen berkesan, & story sesi.</p>
+            <p class="text-xs text-[#686056] mt-1">Awal bertemu, vibe hubungan, momen berkesan, & catatan tambahan.</p>
           </button>
 
           <button type="button" onclick="switchMode('edit'); switchTab(2);"
-            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition relative overflow-hidden">
+            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition">
             <span class="font-serif-editorial italic text-3xl text-[#8A394B]">02</span>
             <h3 class="font-serif-editorial text-2xl font-semibold text-[#26231F] mt-1">Booked Vendors</h3>
             <p class="text-xs text-[#686056] mt-1">Daftar vendor per sesi Pre-Wedding, Sangjit, & Wedding.</p>
           </button>
 
           <button type="button" onclick="switchMode('edit'); switchTab(3);"
-            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition relative overflow-hidden">
+            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition">
             <span class="font-serif-editorial italic text-3xl text-[#8A394B]">03</span>
             <h3 class="font-serif-editorial text-2xl font-semibold text-[#26231F] mt-1">Family Bio</h3>
             <p class="text-xs text-[#686056] mt-1">Orang tua, saudara kandung, keluarga besar, & cerita keluarga.</p>
           </button>
 
           <button type="button" onclick="switchMode('edit'); switchTab(4);"
-            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition relative overflow-hidden">
+            class="group text-left bg-[#FCFBF8] hover:bg-[#F5F2EC] border border-[#E2DBD0] p-5 transition">
             <span class="font-serif-editorial italic text-3xl text-[#8A394B]">04</span>
             <h3 class="font-serif-editorial text-2xl font-semibold text-[#26231F] mt-1">Visual References</h3>
             <p class="text-xs text-[#686056] mt-1">Upload foto referensi atau link moodboard & catatan gaya.</p>
@@ -323,12 +318,11 @@
       </div>
     </section>
 
-    <!-- 4. ACTIVE WORKSPACE AREA (FORM 4 TAB ATAU REVIEW SUMMARY) -->
+    <!-- 4. ACTIVE WORKSPACE AREA -->
     <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-8">
 
       <!-- MODE 1: FORM 4 TAB -->
       <div id="editContainer">
-        <!-- 4 TAB PILLS -->
         <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FCFBF8] border border-[#E2DBD0] p-2">
           <button onclick="switchTab(1)" id="tabBtn1" class="py-3 px-3 text-left transition tab-pill-active">
             <span class="block text-[10px] uppercase tracking-[0.2em] opacity-75">Tab 01</span>
@@ -419,38 +413,23 @@
                 class="editorial-input w-full p-3.5 text-sm leading-relaxed mt-2"></textarea>
             </div>
 
-            <!-- BLOK DINAMIS PER SESI -->
-            <div id="dynamicSessionSections" class="space-y-4"></div>
-
-            <!-- FORM OPSIONAL TAMBAHAN -->
-            <div class="bg-white border border-dashed border-[#C9BFA9] p-5 sm:p-6 space-y-5">
-              <div class="flex items-center justify-between gap-2 border-b border-[#F2EDE4] pb-3">
+            <!-- OPTIONAL NOTES LIST (BISA TAMBAH FORM JIKA ADA > 1 CONCERN) -->
+            <div class="bg-white border border-[#EAE4D9] p-5 sm:p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2EDE4] pb-3.5">
                 <div>
-                  <span class="text-[10px] uppercase tracking-[0.22em] text-[#968D80] font-semibold">Optional Notes</span>
+                  <span class="text-[10px] uppercase tracking-[0.22em] text-[#968D80] font-semibold">Optional Notes • List</span>
                   <h3 class="font-serif-editorial text-2xl font-medium text-[#26231F]">Hal Lain yang Ingin Disampaikan</h3>
+                  <p class="text-xs text-[#686056] mt-0.5">
+                    Bisa diisi lebih dari satu item jika ada beberapa concern, sudut pandang pasangan, atau catatan terpisah.
+                  </p>
                 </div>
-                <span class="text-[11px] px-2.5 py-1 bg-[#FAF8F4] border border-[#E2DBD0] text-[#686056]">Opsional</span>
+                <button type="button" onclick="addOptionalNoteItem()"
+                  class="bg-[#3B342C] text-white px-4 py-2 text-xs font-medium hover:bg-[#24201B] transition shrink-0 self-start sm:self-center">
+                  + Tambah Form
+                </button>
               </div>
 
-              <div class="space-y-1.5">
-                <label class="block text-xs sm:text-sm font-semibold text-[#26231F]">
-                  Pasangan kamu di mata kamu seperti apa?
-                </label>
-                <p class="text-xs text-[#968D80]">Sifat, kebiasaan kecil, atau hal yang paling kamu kagumi dari pasanganmu.</p>
-                <textarea id="partner_in_my_eyes" rows="3" oninput="updateProgress()"
-                  placeholder="Ceritakan pasanganmu versi kamu sendiri (boleh diisi salah satu atau keduanya)..."
-                  class="editorial-input w-full p-3 text-sm leading-relaxed mt-1"></textarea>
-              </div>
-
-              <div class="space-y-1.5">
-                <label class="block text-xs sm:text-sm font-semibold text-[#26231F]">
-                  Catatan atau Cerita Tambahan Lainnya
-                </label>
-                <p class="text-xs text-[#968D80]">Ruang bebas jika masih ada hal unik, pantangan, atau detail cerita lain yang belum sempat tertulis.</p>
-                <textarea id="extra_notes" rows="3" oninput="updateProgress()"
-                  placeholder="Opsional — tulis tambahan cerita atau catatan apa pun di sini..."
-                  class="editorial-input w-full p-3 text-sm leading-relaxed mt-1"></textarea>
-              </div>
+              <div id="optionalNotesListContainer" class="space-y-4"></div>
             </div>
           </div>
         </div>
@@ -602,7 +581,7 @@
       </div>
     </main>
 
-    <!-- 5. PARALLAX QUOTE BAND (TERINSPIRASI DARI GRADIENT QUOTE BANNER REFERENSI) -->
+    <!-- 5. PARALLAX QUOTE BAND -->
     <section class="relative overflow-hidden py-16 px-4 bg-[#6E293A] text-white">
       <div id="quoteParallaxBg" class="parallax-layer absolute inset-0 scale-110 bg-cover bg-center opacity-25"
         style="background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1600&q=80');">
@@ -651,7 +630,6 @@
   </div>
 
   <script>
-    // Parallax scroll handler
     window.addEventListener('scroll', () => {
       const y = window.scrollY;
       const heroBg = document.getElementById('heroParallaxBg');
@@ -665,41 +643,109 @@
     let clientPasscode = sessionStorage.getItem(`pass_${clientId}`) || '';
 
     let activeSessions = ['Pre-Wedding', 'Wedding'];
-    let sessionDetailsState = {
-      'Pre-Wedding': { concept_mood: '', story_angle: '' },
-      'Sangjit': { tradition_notes: '', family_moment: '' },
-      'Wedding': { sacred_highlight: '', celebration_vibe: '' }
-    };
+    // List form catatan/concern opsional (bisa ditambah > 1 item)
+    let optionalNotesList = [
+      { topic: 'Pasangan kamu di mata kamu seperti apa?', note: '' }
+    ];
     let vendorsState = [];
     let referencesState = [];
     let profileState = {};
 
-    const SESSION_CONFIG = {
-      'Pre-Wedding': {
-        title: 'Pre-Wedding Focus',
-        badge: 'Concept & Visual Story',
-        field1Label: 'Nuansa, Lokasi & Konsep Visual Pre-Wedding',
-        field1Placeholder: 'Contoh: Outdoor cahaya sore yang hangat, editorial minimalist, atau suasana santai...',
-        field2Label: 'Story / Adegan Spesial yang Ingin Dibangun',
-        field2Placeholder: 'Misalnya aktivitas favorit berdua, properti kenangan, atau nuansa intim...'
-      },
-      'Sangjit': {
-        title: 'Sangjit Focus',
-        badge: 'Tradition & Family Warmth',
-        field1Label: 'Makna Prosesi, Adat & Detail Seserahan Sangjit',
-        field1Placeholder: 'Ceritakan prosesi atau simbolisme khusus yang disiapkan keluarga...',
-        field2Label: 'Momen Keluarga yang Ingin Diabadikan di Sesi Sangjit',
-        field2Placeholder: 'Misalnya interaksi orang tua, suasana santap bersama, atau detail hantaran...'
-      },
-      'Wedding': {
-        title: 'Wedding Day Focus',
-        badge: 'Sacred Vows & Celebration',
-        field1Label: 'Momen Paling Sakral / Emosional di Hari Pernikahan',
-        field1Placeholder: 'Misalnya saat pemberkatan/akad, tukar cincin, atau momen bersama orang tua...',
-        field2Label: 'Suasana Perayaan & Pesan untuk Hari-H',
-        field2Placeholder: 'Misalnya perayaan hangat, intimate, atau penuh sukacita bersama tamu & keluarga...'
+    const NOTE_DELIM = '\n===NOTE_ITEM===\n';
+    const FIELD_DELIM = '::';
+
+    function parseOptionalNotesList(partnerInEyes, extraNotes) {
+      const items = [];
+      if (String(extraNotes || '').includes(NOTE_DELIM)) {
+        String(extraNotes).split(NOTE_DELIM).forEach(chunk => {
+          const idx = chunk.indexOf(FIELD_DELIM);
+          if (idx > -1) {
+            items.push({
+              topic: chunk.slice(0, idx).trim() || 'Catatan Tambahan',
+              note: chunk.slice(idx + FIELD_DELIM.length).trim()
+            });
+          } else if (chunk.trim()) {
+            items.push({ topic: 'Catatan Tambahan', note: chunk.trim() });
+          }
+        });
+      } else {
+        if (String(partnerInEyes || '').trim()) {
+          items.push({
+            topic: 'Pasangan kamu di mata kamu seperti apa?',
+            note: String(partnerInEyes).trim()
+          });
+        }
+        if (String(extraNotes || '').trim()) {
+          items.push({
+            topic: 'Catatan atau Cerita Tambahan Lainnya',
+            note: String(extraNotes).trim()
+          });
+        }
       }
-    };
+      return items.length ? items : [{ topic: 'Pasangan kamu di mata kamu seperti apa?', note: '' }];
+    }
+
+    function serializeOptionalNotesList(items) {
+      const clean = (items || []).filter(it => (it.topic && it.topic.trim()) || (it.note && it.note.trim()));
+      const partnerSummary = clean
+        .filter(it => /pasangan/i.test(it.topic || ''))
+        .map(it => it.note.trim())
+        .filter(Boolean)
+        .join('\n\n');
+      const serializedList = clean
+        .map(it => `${(it.topic || 'Catatan Tambahan').trim()}${FIELD_DELIM}${(it.note || '').trim()}`)
+        .join(NOTE_DELIM);
+      return { partner_in_my_eyes: partnerSummary, extra_notes: serializedList };
+    }
+
+    function renderOptionalNotesList() {
+      const container = document.getElementById('optionalNotesListContainer');
+      container.innerHTML = '';
+      optionalNotesList.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#FAF8F4] border border-[#E2DBD0] p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8A394B]">Catatan #${idx + 1}</span>
+            ${optionalNotesList.length > 1
+              ? `<button type="button" onclick="removeOptionalNoteItem(${idx})" class="text-xs text-[#9E3B33] hover:underline">Hapus</button>`
+              : ''}
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#686056] mb-1">Topik / Concern</label>
+            <input type="text" value="${escapeHtmlAttr(item.topic || '')}"
+              placeholder="Contoh: Pasangan di mata aku / Pantangan / Detail khusus"
+              oninput="optionalNotesList[${idx}].topic = this.value; updateProgress();"
+              class="editorial-input w-full px-3 py-2 text-xs font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#686056] mb-1">Isi Catatan</label>
+            <textarea rows="3" placeholder="Tulis catatan atau sudut pandang di sini..."
+              oninput="optionalNotesList[${idx}].note = this.value; updateProgress();"
+              class="editorial-input w-full p-3 text-sm leading-relaxed">${item.note || ''}</textarea>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addOptionalNoteItem() {
+      optionalNotesList.push({ topic: '', note: '' });
+      renderOptionalNotesList();
+    }
+
+    function removeOptionalNoteItem(idx) {
+      optionalNotesList.splice(idx, 1);
+      if (!optionalNotesList.length) {
+        optionalNotesList = [{ topic: 'Pasangan kamu di mata kamu seperti apa?', note: '' }];
+      }
+      renderOptionalNotesList();
+      updateProgress();
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
 
     async function callApi(payload) {
       const res = await fetch(GAS_API_URL, {
@@ -732,7 +778,7 @@
 
       activeSessions = ['Pre-Wedding', 'Wedding'];
       renderSessionSelector();
-      renderDynamicSessionSections();
+      renderOptionalNotesList();
 
       vendorsState = [
         { session_type: 'Pre-Wedding', category: '', vendor_name: '', instagram_contact: '', notes: '' }
@@ -789,24 +835,17 @@
           activeSessions = inferSessionsFromEventType(res.profile.event_type);
         }
 
-        if (s.session_details_json) {
-          try {
-            const parsed = JSON.parse(s.session_details_json);
-            sessionDetailsState = Object.assign(sessionDetailsState, parsed);
-          } catch (_) {}
-        }
-
         document.getElementById('how_we_met').value = s.how_we_met || '';
         document.getElementById('dating_vibe').value = s.dating_vibe || '';
         document.getElementById('memorable_moments').value = s.memorable_moments || '';
         document.getElementById('turning_point').value = s.turning_point || '';
         document.getElementById('photo_video_brief').value = s.photo_video_brief || '';
-        document.getElementById('partner_in_my_eyes').value = s.partner_in_my_eyes || '';
-        document.getElementById('extra_notes').value = s.extra_notes || '';
+
+        optionalNotesList = parseOptionalNotesList(s.partner_in_my_eyes, s.extra_notes);
+        renderOptionalNotesList();
 
         syncVibeChipsFromInput();
         renderSessionSelector();
-        renderDynamicSessionSections();
 
         const f = res.family || {};
         document.getElementById('groom_parents').value = f.groom_parents || '';
@@ -853,7 +892,6 @@
         activeSessions.push(sessionName);
       }
       renderSessionSelector();
-      renderDynamicSessionSections();
       updateProgress();
     }
 
@@ -863,46 +901,7 @@
         btn.classList.toggle('active', activeSessions.includes(sess));
       });
       document.getElementById('storySessionHint').textContent =
-        `Fokus sesi aktif: ${activeSessions.join(' • ')}. Ceritakan kisah kalian dengan santai sebagai dasar konsep foto & video.`;
-    }
-
-    function renderDynamicSessionSections() {
-      const container = document.getElementById('dynamicSessionSections');
-      container.innerHTML = '';
-
-      activeSessions.forEach(sess => {
-        const cfg = SESSION_CONFIG[sess];
-        if (!cfg) return;
-        const det = sessionDetailsState[sess] || {};
-        const keys = Object.keys(det);
-        const k1 = keys[0] || 'note1';
-        const k2 = keys[1] || 'note2';
-
-        const box = document.createElement('div');
-        box.className = 'bg-white border border-[#E2DBD0] p-5 sm:p-6 space-y-4';
-        box.innerHTML = `
-          <div class="flex items-center justify-between border-b border-[#F2EDE4] pb-3">
-            <div>
-              <span class="text-[10px] uppercase tracking-[0.22em] text-[#968D80] font-semibold">${cfg.badge}</span>
-              <h3 class="font-serif-editorial text-2xl font-medium text-[#26231F]">${cfg.title}</h3>
-            </div>
-            <span class="text-[11px] px-2.5 py-1 bg-[#EDE8DF] text-[#3B342C] font-medium">${sess}</span>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#26231F] mb-1.5">${cfg.field1Label}</label>
-            <textarea rows="2" placeholder="${cfg.field1Placeholder}"
-              oninput="sessionDetailsState['${sess}']['${k1}'] = this.value; updateProgress();"
-              class="editorial-input w-full p-3 text-sm">${det[k1] || ''}</textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#26231F] mb-1.5">${cfg.field2Label}</label>
-            <textarea rows="2" placeholder="${cfg.field2Placeholder}"
-              oninput="sessionDetailsState['${sess}']['${k2}'] = this.value; updateProgress();"
-              class="editorial-input w-full p-3 text-sm">${det[k2] || ''}</textarea>
-          </div>
-        `;
-        container.appendChild(box);
-      });
+        `Sesi aktif: ${activeSessions.join(' • ')}. Ceritakan kisah kalian dengan santai sebagai dasar konsep foto & video.`;
     }
 
     function toggleVibeChip(btn, label) {
@@ -988,13 +987,13 @@
             </div>
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-[#968D80] mb-1">Kategori</label>
-              <input type="text" value="${v.category || ''}" placeholder="MUA / Gown / WO / Venue"
+              <input type="text" value="${escapeHtmlAttr(v.category || '')}" placeholder="MUA / Gown / WO / Venue"
                 oninput="vendorsState[${idx}].category = this.value"
                 class="editorial-input w-full px-3 py-2 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-[#968D80] mb-1">Nama Vendor</label>
-              <input type="text" value="${v.vendor_name || ''}" placeholder="Nama vendor"
+              <input type="text" value="${escapeHtmlAttr(v.vendor_name || '')}" placeholder="Nama vendor"
                 oninput="vendorsState[${idx}].vendor_name = this.value; updateProgress();"
                 class="editorial-input w-full px-3 py-2 text-xs" />
             </div>
@@ -1002,13 +1001,13 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-[#968D80] mb-1">Instagram / Kontak</label>
-              <input type="text" value="${v.instagram_contact || ''}" placeholder="@handle atau kontak"
+              <input type="text" value="${escapeHtmlAttr(v.instagram_contact || '')}" placeholder="@handle atau kontak"
                 oninput="vendorsState[${idx}].instagram_contact = this.value"
                 class="editorial-input w-full px-3 py-2 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-[#968D80] mb-1">Catatan</label>
-              <input type="text" value="${v.notes || ''}" placeholder="Jadwal fitting / konsep busana / detail"
+              <input type="text" value="${escapeHtmlAttr(v.notes || '')}" placeholder="Jadwal fitting / konsep busana / detail"
                 oninput="vendorsState[${idx}].notes = this.value"
                 class="editorial-input w-full px-3 py-2 text-xs" />
             </div>
@@ -1144,7 +1143,7 @@
             </button>
           </div>
           <div class="p-3">
-            <input type="text" value="${r.caption || ''}" placeholder="Catatan pose, mood, atau warna..."
+            <input type="text" value="${escapeHtmlAttr(r.caption || '')}" placeholder="Catatan pose, mood, atau warna..."
               oninput="referencesState[${idx}].caption = this.value"
               class="editorial-input w-full px-2.5 py-1.5 text-xs" />
           </div>
@@ -1160,6 +1159,7 @@
     }
 
     function collectCurrentPayload(status) {
+      const serializedNotes = serializeOptionalNotesList(optionalNotesList);
       return {
         status,
         story: {
@@ -1169,9 +1169,9 @@
           memorable_moments: document.getElementById('memorable_moments').value.trim(),
           turning_point: document.getElementById('turning_point').value.trim(),
           photo_video_brief: document.getElementById('photo_video_brief').value.trim(),
-          partner_in_my_eyes: document.getElementById('partner_in_my_eyes').value.trim(),
-          extra_notes: document.getElementById('extra_notes').value.trim(),
-          session_details: sessionDetailsState
+          partner_in_my_eyes: serializedNotes.partner_in_my_eyes,
+          extra_notes: serializedNotes.extra_notes,
+          session_details: {}
         },
         vendors: vendorsState,
         family: {
@@ -1243,21 +1243,7 @@
       const data = collectCurrentPayload('Preview');
       const body = document.getElementById('reviewBody');
       const validVendors = data.vendors.filter(v => v.vendor_name || v.category);
-
-      const sessionBlocksHtml = activeSessions.map(sess => {
-        const cfg = SESSION_CONFIG[sess];
-        const det = sessionDetailsState[sess] || {};
-        const keys = Object.keys(det);
-        const v1 = det[keys[0]] || '—';
-        const v2 = det[keys[1]] || '—';
-        return `
-          <div class="bg-[#FAF8F4] border border-[#EAE4D9] p-4 space-y-2">
-            <p class="text-[11px] uppercase tracking-wider font-semibold text-[#8A394B]">${sess}</p>
-            <p class="text-xs text-[#686056]"><span class="font-medium text-[#26231F]">${cfg.field1Label}:</span> ${v1}</p>
-            <p class="text-xs text-[#686056]"><span class="font-medium text-[#26231F]">${cfg.field2Label}:</span> ${v2}</p>
-          </div>
-        `;
-      }).join('');
+      const validNotes = optionalNotesList.filter(it => (it.topic && it.topic.trim()) || (it.note && it.note.trim()));
 
       body.innerHTML = `
         <section class="space-y-4">
@@ -1289,25 +1275,17 @@
             <p class="whitespace-pre-line text-[#26231F]">${data.story.photo_video_brief || '—'}</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            ${sessionBlocksHtml}
-          </div>
-
-          ${(data.story.partner_in_my_eyes || data.story.extra_notes) ? `
+          ${validNotes.length ? `
             <div class="bg-white border border-[#EAE4D9] p-5 space-y-3">
-              <p class="text-[11px] uppercase tracking-wider text-[#968D80] font-semibold">Catatan Tambahan (Opsional)</p>
-              ${data.story.partner_in_my_eyes ? `
-                <div>
-                  <p class="text-xs font-semibold text-[#3B342C]">Pasangan kamu di mata kamu seperti apa?</p>
-                  <p class="whitespace-pre-line text-[#26231F] mt-1">${data.story.partner_in_my_eyes}</p>
-                </div>
-              ` : ''}
-              ${data.story.extra_notes ? `
-                <div>
-                  <p class="text-xs font-semibold text-[#3B342C]">Catatan Lainnya</p>
-                  <p class="whitespace-pre-line text-[#26231F] mt-1">${data.story.extra_notes}</p>
-                </div>
-              ` : ''}
+              <p class="text-[11px] uppercase tracking-wider text-[#968D80] font-semibold">Hal Lain yang Ingin Disampaikan (${validNotes.length})</p>
+              <ul class="space-y-3 list-disc pl-5">
+                ${validNotes.map(n => `
+                  <li>
+                    <p class="text-xs font-semibold text-[#3B342C]">${n.topic || 'Catatan Tambahan'}</p>
+                    <p class="whitespace-pre-line text-[#26231F] mt-0.5">${n.note || '—'}</p>
+                  </li>
+                `).join('')}
+              </ul>
             </div>
           ` : ''}
         </section>
