@@ -30,8 +30,13 @@
       <h1 class="font-serif-display text-3xl font-semibold mb-6">Admin Access</h1>
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-[#5C554C] mb-1">PIN Studio</label>
-          <input type="password" id="pinInput" required placeholder="Masukkan PIN"
+          <label class="block text-xs font-medium text-[#5C554C] mb-1">Username</label>
+          <input type="text" id="usernameInput" value="admin" required placeholder="admin"
+            class="w-full border border-[#D8D2C7] bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-[#3B342C]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#5C554C] mb-1">Password / PIN Studio</label>
+          <input type="password" id="pinInput" required placeholder="Masukkan Password / PIN"
             class="w-full border border-[#D8D2C7] bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-[#3B342C]" />
         </div>
         <button type="submit" id="loginBtn"
@@ -48,8 +53,12 @@
       <div>
         <p class="text-[11px] uppercase tracking-[0.24em] text-[#968D80]">LIEXIANDE • CLIENT MANAGEMENT</p>
         <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold">Studio Client Manager</h1>
+        <p id="currentUserBadge" class="text-xs text-[#6E665C] mt-1"></p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openUsersModal()" class="border border-[#3B342C] bg-white text-[#3B342C] px-4 py-2.5 text-xs font-medium hover:bg-[#EDE8DF] transition">
+          Kelola User & Password
+        </button>
         <button onclick="openMergeModal()" class="border border-[#3B342C] bg-white text-[#3B342C] px-4 py-2.5 text-xs font-medium hover:bg-[#EDE8DF] transition">
           Combine / Merge Form
         </button>
@@ -72,6 +81,60 @@
 
       <div id="loadingClients" class="text-sm text-[#8C8275] py-8 text-center">Memuat data klien...</div>
       <div id="clientGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KELOLA USER ADMIN & GANTI PASSWORD -->
+  <div id="usersModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-[#FCFBF8] border border-[#E2DBD0] max-w-2xl w-full p-6 my-8 space-y-6">
+      <div class="flex items-start justify-between border-b border-[#EAE4D9] pb-3">
+        <div>
+          <h3 class="font-serif-display text-2xl font-semibold">Kelola User Admin & Password</h3>
+          <p class="text-xs text-[#6E665C]">Tambah akun tim, ubah password, atau nonaktifkan akses.</p>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="border border-[#D8D2C7] bg-white px-3 py-1.5 text-xs">Tutup</button>
+      </div>
+
+      <!-- Tambah User Baru -->
+      <form id="createUserForm" class="bg-white border border-[#EAE4D9] p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="text" id="newUserName" required placeholder="Nama (misal: Tim Crew)"
+          class="border border-[#D8D2C7] px-3 py-2 text-xs" />
+        <input type="text" id="newUserUsername" required placeholder="username"
+          class="border border-[#D8D2C7] px-3 py-2 text-xs" />
+        <input type="password" id="newUserPassword" required placeholder="Password min 4"
+          class="border border-[#D8D2C7] px-3 py-2 text-xs" />
+        <div class="flex gap-2">
+          <select id="newUserRole" class="border border-[#D8D2C7] bg-white px-2 py-2 text-xs flex-1">
+            <option value="admin">admin</option>
+            <option value="crew">crew</option>
+          </select>
+          <button type="submit" class="bg-[#3B342C] text-white px-3 py-2 text-xs font-medium shrink-0">+ Add</button>
+        </div>
+      </form>
+
+      <!-- Daftar User -->
+      <div id="usersListContainer" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI PASSWORD -->
+  <div id="changePasswordModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-[#FCFBF8] border border-[#E2DBD0] max-w-sm w-full p-6">
+      <h3 class="font-serif-display text-2xl font-semibold mb-1">Ganti Password</h3>
+      <p id="changePassTargetLabel" class="text-xs text-[#6E665C] mb-4"></p>
+      <form id="changePasswordForm" class="space-y-4">
+        <input type="hidden" id="changePassUserId" />
+        <input type="hidden" id="changePassUsername" />
+        <div>
+          <label class="block text-xs font-medium text-[#5C554C] mb-1">Password Baru (min. 4 karakter)</label>
+          <input type="password" id="newPasswordInput" required minlength="4"
+            class="w-full border border-[#D8D2C7] bg-white px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 text-xs border border-[#D8D2C7]">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs bg-[#3B342C] text-white">Simpan Password</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -210,18 +273,22 @@
   </div>
 
   <script>
-    let adminPin = sessionStorage.getItem('studio_admin_pin') || '';
+    let adminAuth = JSON.parse(sessionStorage.getItem('studio_admin_auth') || 'null');
     let allClientsCache = [];
 
-    if (adminPin) {
+    if (adminAuth && adminAuth.pin) {
       showDashboard();
     }
 
     async function callApi(payload) {
+      const body = Object.assign({}, payload);
+      if (adminAuth && adminAuth.pin && !body.auth) {
+        body.auth = { username: adminAuth.username || 'admin', pin: adminAuth.pin };
+      }
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
       const json = await res.json();
       if (json.status !== 'success') throw new Error(json.message || 'Terjadi kesalahan server');
@@ -230,13 +297,19 @@
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const username = (document.getElementById('usernameInput').value || 'admin').trim().toLowerCase();
       const pin = document.getElementById('pinInput').value.trim();
       const btn = document.getElementById('loginBtn');
       btn.textContent = 'Memeriksa...';
       try {
-        await callApi({ action: 'adminLogin', pin });
-        adminPin = pin;
-        sessionStorage.setItem('studio_admin_pin', pin);
+        const res = await callApi({ action: 'adminLogin', username, pin, auth: { username, pin } });
+        adminAuth = {
+          username: (res.user && res.user.username) || username,
+          name: (res.user && res.user.name) || username,
+          role: (res.user && res.user.role) || 'admin',
+          pin
+        };
+        sessionStorage.setItem('studio_admin_auth', JSON.stringify(adminAuth));
         showDashboard();
       } catch (err) {
         alert(err.message);
@@ -248,15 +321,142 @@
     function showDashboard() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('dashboardScreen').classList.remove('hidden');
+      document.getElementById('currentUserBadge').textContent =
+        `Login sebagai: ${adminAuth.name || adminAuth.username} (@${adminAuth.username} • ${adminAuth.role || 'admin'})`;
       loadClients();
     }
 
     function logoutAdmin() {
-      sessionStorage.removeItem('studio_admin_pin');
+      sessionStorage.removeItem('studio_admin_auth');
       location.reload();
     }
 
-    // URL bersih tanpa parameter ganda
+    // ADMIN USERS & PASSWORD MANAGEMENT
+    async function openUsersModal() {
+      document.getElementById('usersModal').classList.remove('hidden');
+      await loadAdminUsers();
+    }
+
+    function closeUsersModal() {
+      document.getElementById('usersModal').classList.add('hidden');
+    }
+
+    async function loadAdminUsers() {
+      const box = document.getElementById('usersListContainer');
+      box.innerHTML = '<p class="text-[#8C8275]">Memuat daftar user...</p>';
+      try {
+        const users = await callApi({ action: 'listAdminUsers' });
+        if (!users.length) {
+          box.innerHTML = '<p class="text-[#8C8275]">Belum ada user.</p>';
+          return;
+        }
+        box.innerHTML = users.map(u => {
+          const isActive = (u.status || 'Active') === 'Active';
+          return `
+            <div class="bg-white border border-[#EAE4D9] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-[#26231F]">${u.name}</span>
+                  <span class="text-[#6E665C]">@${u.username}</span>
+                  <span class="px-2 py-0.5 text-[10px] uppercase bg-[#EFEAE1] text-[#3B342C]">${u.role || 'admin'}</span>
+                  <span class="px-2 py-0.5 text-[10px] ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700'}">${u.status || 'Active'}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openChangePasswordModal('${u.user_id}', '${u.username}', '${u.name}')"
+                  class="border border-[#3B342C] px-2.5 py-1 hover:bg-[#F5F2EC]">Ganti Password</button>
+                <button type="button" onclick="toggleAdminUserStatus('${u.user_id}', '${isActive ? 'Disabled' : 'Active'}')"
+                  class="border border-[#D8D2C7] px-2.5 py-1 hover:bg-[#F5F2EC]">${isActive ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                <button type="button" onclick="deleteAdminUser('${u.user_id}', '${u.username}')"
+                  class="border border-red-200 text-red-700 px-2.5 py-1 hover:bg-red-50">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-red-600">Error: ${err.message}</p>`;
+      }
+    }
+
+    document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await callApi({
+          action: 'createAdminUser',
+          data: {
+            name: document.getElementById('newUserName').value.trim(),
+            username: document.getElementById('newUserUsername').value.trim().toLowerCase(),
+            password: document.getElementById('newUserPassword').value.trim(),
+            role: document.getElementById('newUserRole').value
+          }
+        });
+        document.getElementById('createUserForm').reset();
+        await loadAdminUsers();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    function openChangePasswordModal(userId, username, name) {
+      document.getElementById('changePassUserId').value = userId;
+      document.getElementById('changePassUsername').value = username;
+      document.getElementById('changePassTargetLabel').textContent = `User: ${name} (@${username})`;
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('changePasswordModal').classList.remove('hidden');
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('changePasswordModal').classList.add('hidden');
+    }
+
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('changePassUserId').value;
+      const username = document.getElementById('changePassUsername').value;
+      const newPassword = document.getElementById('newPasswordInput').value.trim();
+
+      try {
+        await callApi({
+          action: 'changeAdminPassword',
+          user_id: userId,
+          username,
+          new_password: newPassword
+        });
+
+        // Jika mengganti password akun sendiri, perbarui sesi lokal
+        if (adminAuth && String(adminAuth.username || '').toLowerCase() === String(username || '').toLowerCase()) {
+          adminAuth.pin = newPassword;
+          sessionStorage.setItem('studio_admin_auth', JSON.stringify(adminAuth));
+        }
+
+        alert('Password berhasil diperbarui!');
+        closeChangePasswordModal();
+        await loadAdminUsers();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    async function toggleAdminUserStatus(userId, status) {
+      try {
+        await callApi({ action: 'toggleAdminUserStatus', user_id: userId, status });
+        await loadAdminUsers();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteAdminUser(userId, username) {
+      if (!confirm(`Hapus user @${username}?`)) return;
+      try {
+        await callApi({ action: 'deleteAdminUser', user_id: userId });
+        await loadAdminUsers();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // CLIENTS CRUD
     function getClientUrl(clientId) {
       const origin = window.location.origin;
       const path = window.location.pathname;
@@ -271,7 +471,7 @@
       grid.innerHTML = '';
 
       try {
-        allClientsCache = await callApi({ action: 'listClients', pin: adminPin });
+        allClientsCache = await callApi({ action: 'listClients' });
         loader.classList.add('hidden');
         renderClientCards();
       } catch (err) {
@@ -347,14 +547,8 @@
       });
     }
 
-    // CREATE
-    function openNewClientModal() {
-      document.getElementById('newClientModal').classList.remove('hidden');
-    }
-
-    function closeNewClientModal() {
-      document.getElementById('newClientModal').classList.add('hidden');
-    }
+    function openNewClientModal() { document.getElementById('newClientModal').classList.remove('hidden'); }
+    function closeNewClientModal() { document.getElementById('newClientModal').classList.add('hidden'); }
 
     document.getElementById('createClientForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -363,7 +557,6 @@
       try {
         await callApi({
           action: 'createClient',
-          pin: adminPin,
           data: {
             couple_name: document.getElementById('newCoupleName').value.trim(),
             event_type: document.getElementById('newEventType').value,
@@ -381,7 +574,6 @@
       }
     });
 
-    // EDIT
     function openEditClientModal(clientId) {
       const c = allClientsCache.find(item => item.client_id === clientId);
       if (!c) return;
@@ -394,9 +586,7 @@
       document.getElementById('editClientModal').classList.remove('hidden');
     }
 
-    function closeEditClientModal() {
-      document.getElementById('editClientModal').classList.add('hidden');
-    }
+    function closeEditClientModal() { document.getElementById('editClientModal').classList.add('hidden'); }
 
     document.getElementById('editClientForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -405,7 +595,6 @@
       try {
         await callApi({
           action: 'updateClient',
-          pin: adminPin,
           client_id: document.getElementById('editClientId').value,
           data: {
             couple_name: document.getElementById('editCoupleName').value.trim(),
@@ -424,7 +613,6 @@
       }
     });
 
-    // MERGE / COMBINE
     function openMergeModal() {
       const targetSel = document.getElementById('mergeTargetSelect');
       const sourceSel = document.getElementById('mergeSourceSelect');
@@ -433,37 +621,25 @@
         .join('');
       targetSel.innerHTML = optionsHtml;
       sourceSel.innerHTML = optionsHtml;
-      if (allClientsCache.length > 1) {
-        sourceSel.selectedIndex = 1;
-      }
+      if (allClientsCache.length > 1) sourceSel.selectedIndex = 1;
       document.getElementById('mergeModal').classList.remove('hidden');
     }
 
-    function closeMergeModal() {
-      document.getElementById('mergeModal').classList.add('hidden');
-    }
+    function closeMergeModal() { document.getElementById('mergeModal').classList.add('hidden'); }
 
     document.getElementById('mergeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const targetId = document.getElementById('mergeTargetSelect').value;
       const sourceId = document.getElementById('mergeSourceSelect').value;
       const delSource = document.getElementById('deleteSourceAfterMerge').checked;
-
       if (targetId === sourceId) {
         alert('Pilih dua entri klien yang berbeda untuk digabungkan.');
         return;
       }
-
       const btn = document.getElementById('mergeSubmitBtn');
       btn.textContent = 'Menggabungkan...';
       try {
-        await callApi({
-          action: 'mergeClients',
-          pin: adminPin,
-          target_client_id: targetId,
-          source_client_id: sourceId,
-          delete_source: delSource
-        });
+        await callApi({ action: 'mergeClients', target_client_id: targetId, source_client_id: sourceId, delete_source: delSource });
         alert('Data berhasil digabungkan!');
         closeMergeModal();
         loadClients();
@@ -474,11 +650,10 @@
       }
     });
 
-    // DELETE
     async function deleteClient(clientId, coupleName) {
       if (!confirm(`Yakin ingin menghapus profil dan seluruh data isian ${coupleName}?`)) return;
       try {
-        await callApi({ action: 'deleteClient', pin: adminPin, client_id: clientId });
+        await callApi({ action: 'deleteClient', client_id: clientId });
         loadClients();
       } catch (err) {
         alert('Gagal menghapus: ' + err.message);
@@ -492,14 +667,11 @@
 
     function shareWhatsApp(name, url, passcode) {
       let text = `Halo ${name}!\n\nBerikut link *Client Story & Concept Portal* untuk mengisi cerita perjalanan kalian, daftar vendor, biodata keluarga, dan referensi foto konsep kita nanti:\n${url}`;
-      if (passcode) {
-        text += `\n\nPasscode akses: *${passcode}*`;
-      }
+      if (passcode) text += `\n\nPasscode akses: *${passcode}*`;
       text += `\n\nBisa diisi bertahap dan di-review kembali kapan saja ya. Terima kasih!`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
-    // BRIEFING SUMMARY
     async function openBriefing(clientId) {
       const modal = document.getElementById('briefingModal');
       const content = document.getElementById('briefingContent');
@@ -507,7 +679,7 @@
       content.innerHTML = '<p class="text-[#8C8275]">Memuat rangkuman lengkap klien...</p>';
 
       try {
-        const bundle = await callApi({ action: 'getClientBundle', client_id: clientId, passcode: adminPin });
+        const bundle = await callApi({ action: 'getClientBundle', client_id: clientId, passcode: adminAuth.pin });
         document.getElementById('briefCoupleName').textContent = bundle.profile.couple_name;
         document.getElementById('briefMeta').textContent = `${bundle.profile.event_type} • ${bundle.profile.event_date ? String(bundle.profile.event_date).slice(0,10) : '-'} • Status: ${bundle.profile.status}`;
 
@@ -622,9 +794,7 @@
       }
     }
 
-    function closeBriefingModal() {
-      document.getElementById('briefingModal').classList.add('hidden');
-    }
+    function closeBriefingModal() { document.getElementById('briefingModal').classList.add('hidden'); }
   </script>
 </body>
 </html>
